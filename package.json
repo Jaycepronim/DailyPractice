@@ -1,0 +1,10 @@
+{
+  "name": "dailypractice",
+  "version": "1.0.0",
+  "description": "Daily Practice TOEFL Day 1-45 learning app with speaking and writing AI feedback",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {}
+}

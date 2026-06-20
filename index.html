@@ -1,0 +1,3188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>해커스 토플 빡센 스터디 완벽 마스터</title>
+    
+    <!-- PWA 설정을 위한 메타 태그 지원 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="해커스 토플">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2228/2228741.png">
+    
+    <!-- Tailwind CSS 및 FontAwesome 아이콘 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght=300;400;500;700;900&family=Roboto:wght=400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'monospace'],
+                    },
+                    colors: {
+                        hackers: {
+                            50: '#fff1f1',
+                            100: '#ffe1e1',
+                            500: '#d92323', // 해커스 시그니처 레드
+                            600: '#be1919',
+                            700: '#9e1515',
+                            900: '#5c0b0b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 상단 글로벌 네비게이션 헤더 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="changeTab('dashboard')">
+                <div class="bg-hackers-500 text-white p-2 rounded-lg flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5">
+                        <span>HACKERS</span>
+                        <span class="text-hackers-500 text-sm font-bold bg-hackers-50 px-2 py-0.5 rounded border border-hackers-100">TOEFL</span>
+                    </h1>
+                    <p class="text-xs text-slate-500">Day 1 - Day 45 빡센 스터디 트레이너</p>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-1">
+                <button onclick="changeTab('dashboard')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors" id="nav-dashboard">대시보드</button>
+                <button onclick="changeTab('vocab')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors" id="nav-vocab">보카 트레이닝</button>
+                <button onclick="changeTab('reading')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors" id="nav-reading">리딩 실전</button>
+                <button onclick="changeTab('speaking')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors" id="nav-speaking">스피킹 훈련</button>
+                <button onclick="changeTab('writing')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors" id="nav-writing">라이팅 클리닉</button>
+                <button onclick="changeTab('wrong-note')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors" id="nav-wrong-note">오답노트</button>
+            </div>
+
+            <!-- 모바일 햄버거 메뉴 및 상태 -->
+            <div class="flex items-center space-x-2">
+                <div class="bg-slate-100 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="global-progress">학습률 0%</span>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden text-slate-600 hover:text-slate-900 p-2 focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 모바일 드롭다운 메뉴 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1">
+            <a href="#" onclick="changeTab('dashboard'); toggleMobileMenu();" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-hackers-500"><i class="fa-solid fa-chart-pie mr-2"></i>대시보드</a>
+            <a href="#" onclick="changeTab('vocab'); toggleMobileMenu();" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-hackers-500"><i class="fa-solid fa-book mr-2"></i>보카 트레이닝</a>
+            <a href="#" onclick="changeTab('reading'); toggleMobileMenu();" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-hackers-500"><i class="fa-solid fa-book-open mr-2"></i>리딩 실전</a>
+            <a href="#" onclick="changeTab('speaking'); toggleMobileMenu();" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-hackers-500"><i class="fa-solid fa-microphone mr-2"></i>스피킹 훈련</a>
+            <a href="#" onclick="changeTab('writing'); toggleMobileMenu();" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-hackers-500"><i class="fa-solid fa-pen-nib mr-2"></i>라이팅 클리닉</a>
+            <a href="#" onclick="changeTab('wrong-note'); toggleMobileMenu();" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-hackers-500"><i class="fa-solid fa-clipboard-question mr-2"></i>오답노트</a>
+        </div>
+    </header>
+
+    <!-- 메인 레이아웃 본문 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- 알림 토스트 메시지함 -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <!-- ==============================================
+             SECTION 1: DASHBOARD (대시보드)
+             ============================================== -->
+        <section id="section-dashboard" class="tab-content block space-y-6">
+            <!-- 배너 -->
+            <div class="bg-gradient-to-r from-hackers-600 via-hackers-500 to-rose-500 text-white rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 opacity-10 text-[12rem] font-bold pointer-events-none">
+                    TOEFL
+                </div>
+                <div class="relative z-10 max-w-2xl">
+                    <span class="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">HACKERS MASTER CLASS</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold mt-3 leading-tight">토플 빡센 스터디 온라인 훈련소</h2>
+                    <p class="text-white/80 mt-2 text-sm sm:text-base font-light">Day 1부터 Day 45까지 어휘, 리딩, 스피킹, 라이팅 실수클리닉까지 완벽하게 내재화하여 실전 목표 점수를 조기 달성하세요!</p>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <button onclick="changeTab('vocab')" class="bg-white text-hackers-600 hover:bg-slate-50 px-5 py-2.5 rounded-xl text-sm font-bold shadow-md transition-transform active:scale-95">어휘 학습 시작</button>
+                        <button onclick="changeTab('reading')" class="bg-hackers-700/50 hover:bg-hackers-700/70 border border-white/20 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all">실전 독해 테스트</button>
+                        <button onclick="changeTab('wrong-note')" class="bg-slate-900/60 hover:bg-slate-900/80 border border-white/20 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all">
+                            <i class="fa-solid fa-clipboard-question mr-1.5"></i> 오답 모아 풀기
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 데이터 백업 / 복원 컨트롤 패널 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <!-- 제목 영역 -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                        <h4 class="font-extrabold text-slate-800 flex items-center gap-2 text-sm sm:text-base">
+                            <i class="fa-solid fa-shield-halved text-blue-500"></i>
+                            학습 데이터 안전 보관 센터
+                        </h4>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            캐시 삭제, 기기 변경, 브라우저 초기화에도 학습 이력을 완벽하게 보존합니다.
+                        </p>
+                    </div>
+                </div>
+                <!-- 안내 배너 추가 -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
+                    <i class="fa-solid fa-circle-info mr-1"></i>
+                    <strong>로컬 서버 백업</strong>은 <code>netlify dev</code> 로컬 개발 환경에서만 파일 저장됩니다.
+                    배포된 사이트에서는 <strong>클라우드 동기화</strong> 또는 <strong>파일 백업 다운로드</strong>를 이용해 주세요.
+                </div>
+
+                <!-- ☁️ 클라우드 자동 저장 섹션 -->
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-100 p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h5 class="text-sm font-bold text-blue-800 flex items-center gap-2">
+                                <i class="fa-solid fa-cloud text-blue-500"></i>
+                                클라우드 자동 저장
+                            </h5>
+                            <p class="text-xs text-blue-600 mt-0.5">캐시 삭제 후에도 클라우드 ID만 있으면 즉시 복원 가능</p>
+                        </div>
+                        <div id="cloud-sync-status" class="flex items-center gap-1.5 text-xs font-bold text-slate-500">
+                            <span class="w-2 h-2 rounded-full bg-slate-400"></span> 비활성화 상태
+                        </div>
+                    </div>
+
+                    <!-- 활성화 버튼 (비활성화 상태일 때 표시) -->
+                    <button id="cloud-enable-btn" onclick="enableCloudSync()"
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2.5 rounded-lg transition-all flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> 클라우드 자동 저장 활성화
+                    </button>
+
+                    <!-- 클라우드 ID 표시 (활성화 후 표시) -->
+                    <div id="cloud-sync-id-display" class="hidden space-y-2">
+                        <p class="text-xs text-blue-700 font-semibold">📌 내 클라우드 복원 ID (반드시 기록해두세요!)</p>
+                        <div class="flex gap-2">
+                            <div class="flex-1 bg-white border border-blue-200 rounded-lg px-3 py-2 text-xs font-mono text-blue-900 break-all" id="cloud-user-id-text"></div>
+                            <button onclick="copyCloudId()" class="shrink-0 bg-blue-100 hover:bg-blue-200 text-blue-700 text-xs font-bold px-3 py-2 rounded-lg transition-all">
+                                <i class="fa-solid fa-copy"></i>
+                            </button>
+                        </div>
+                        <p id="cloud-last-saved" class="hidden text-xs text-emerald-600 font-medium"></p>
+                        <button onclick="disableCloudSync()" class="text-xs text-slate-400 hover:text-red-500 transition-colors underline mt-1">
+                            클라우드 동기화 해제
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ID로 복원 섹션 (클라우드 활성화 후 또는 별도 복원) -->
+                <div id="cloud-restore-section" class="hidden bg-amber-50 rounded-xl border border-amber-100 p-4 space-y-3">
+                    <h5 class="text-sm font-bold text-amber-800 flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left text-amber-500"></i>
+                        다른 기기 / 캐시 초기화 후 복원
+                    </h5>
+                    <div class="flex gap-2">
+                        <input id="cloud-restore-input" type="text" placeholder="클라우드 복원 ID 붙여넣기..."
+                            class="flex-1 border border-amber-200 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-300 bg-white">
+                        <button id="cloud-restore-btn" onclick="restoreFromCloudId()"
+                            class="shrink-0 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-lg transition-all">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> ID로 복원
+                        </button>
+                    </div>
+                </div>
+                <!-- 클라우드 미활성화 시 수동 복원 안내 -->
+                <div id="cloud-restore-manual" class="bg-amber-50 rounded-xl border border-amber-100 p-4 space-y-2">
+                    <p class="text-xs text-amber-700 font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        클라우드 ID로 다른 기기/캐시 초기화 후 복원
+                    </p>
+                    <div class="flex gap-2">
+                        <input id="cloud-restore-input-alt" type="text" placeholder="클라우드 복원 ID 붙여넣기..."
+                            class="flex-1 border border-amber-200 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-300 bg-white">
+                        <button onclick="(async()=>{const inp=document.getElementById('cloud-restore-input-alt');const v=(inp?.value||'').trim();if(!v){showToast('복원 ID를 입력해 주세요.','error');return;}inp.value='';state.cloudBinId=v;state.cloudSyncEnabled=true;if(!state.userId)state.userId=generateUUID();saveCloudMeta();await cloudSyncLoad(v);updateCloudSyncUI();showToast('복원 완료!','success');})()"
+                            class="shrink-0 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-lg transition-all">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> 복원
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 구분선 -->
+                <div class="border-t border-slate-100 pt-3">
+                    <p class="text-xs text-slate-400 font-semibold mb-2">📁 수동 파일 백업 (추가 보험)</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportProgressJSON()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-export text-slate-500"></i> 백업파일 다운로드 (.json)
+                        </button>
+                        
+                        <button onclick="toggleTextBackupArea()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-copy text-slate-500"></i> 백업코드 복사/붙여넣기
+                        </button>
+                        
+                        <label class="bg-hackers-500 hover:bg-hackers-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer transition-all flex items-center gap-1.5 shadow">
+                            <i class="fa-solid fa-file-import"></i> 백업파일 가져오기 (.json)
+                            <input type="file" id="progress-file-input" onchange="importProgressJSON(event)" class="hidden" accept=".json">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 수동 텍스트 복사/붙여넣기 전용 카드 영역 -->
+                <div id="text-backup-area" class="hidden bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+                    <p class="text-xs text-slate-500">iPadOS 사파리 앱 내부의 데이터 차단 우려가 있을 시, 아래의 텍스트 코드를 수동 복사하여 메모장 등에 안전하게 임시 보관해두세요.</p>
+                    <textarea id="progress-text-box" readonly onclick="this.select()" class="w-full h-32 bg-white border border-slate-200 rounded-lg p-3 text-xs font-mono focus:outline-none resize-none cursor-pointer"></textarea>
+                    <div class="flex gap-2">
+                        <button onclick="copyBackupText()" class="bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold px-3 py-2 rounded-lg transition-all">
+                            <i class="fa-solid fa-paste mr-1"></i> 백업코드 클립보드에 전체 복사
+                        </button>
+                        <button onclick="importBackupText()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-2 rounded-lg transition-all">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> 입력 코드로 이력 덮어쓰기 복원
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- 학습 진척 요약 그리드 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-blue-50 text-blue-500 rounded-xl"><i class="fa-solid fa-check-double text-2xl"></i></div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400">어휘 학습</p>
+                        <h4 class="text-2xl font-bold text-slate-800" id="stat-vocab-count">0 / 360개</h4>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-amber-50 text-amber-500 rounded-xl"><i class="fa-solid fa-gamepad text-2xl"></i></div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400">보카 퀴즈 평균</p>
+                        <h4 class="text-2xl font-bold text-slate-800" id="stat-quiz-score">0점</h4>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-emerald-50 text-emerald-500 rounded-xl"><i class="fa-solid fa-star text-2xl"></i></div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400">리딩 실전</p>
+                        <h4 class="text-2xl font-bold text-slate-800" id="stat-reading-score">0 / 9개</h4>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-indigo-50 text-indigo-500 rounded-xl"><i class="fa-solid fa-microphone text-2xl"></i></div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400">스피킹 훈련</p>
+                        <h4 class="text-2xl font-bold text-slate-800" id="stat-speaking-score">0 / 9개</h4>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-purple-50 text-purple-500 rounded-xl"><i class="fa-solid fa-feather-pointed text-2xl"></i></div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400">라이팅 클리닉</p>
+                        <h4 class="text-lg font-bold text-slate-800" id="stat-writing-score">문법 0/66 | 에세이 0/3</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 스터디 플래너 로드맵 카드 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check text-hackers-500"></i>
+                        빡센 45일 플랜 로드맵 현황
+                    </h3>
+                    <span class="text-xs text-slate-500 font-medium">하루 1개 플랜씩 차근차근 공략하세요</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3" id="dashboard-day-grid">
+                    <!-- JS에서 20개 Day 카드를 동적 렌더링 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             SECTION 2: VOCABULARY (보카 훈련)
+             ============================================== -->
+        <section id="section-vocab" class="tab-content hidden space-y-6">
+            <!-- Day 선택기 헤더 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-extrabold text-xl text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-book-bookmark text-hackers-500"></i>
+                        토플 빈출 어휘 마스터 트레이닝
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">다양한 국가의 원어민 발음 청취 기능, 실전 예문 구성과 퀴즈 게임을 통해 단기 완벽 습득을 지원합니다.</p>
+                </div>
+                <div class="flex items-center gap-2 self-start md:self-auto">
+                    <label for="vocab-day-select" class="text-sm font-semibold text-slate-600 whitespace-nowrap">학습할 Day 선택:</label>
+                    <select id="vocab-day-select" onchange="loadVocabDay()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-hackers-600 focus:ring-2 focus:ring-hackers-500 focus:outline-none">
+                        <!-- Options generated dynamically -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- 학습 서브 네비게이션 탭 -->
+            <div class="flex border-b border-slate-200">
+                <button onclick="switchVocabSubTab('study')" id="vocab-subtab-study" class="py-3 px-6 font-bold text-sm border-b-2 border-hackers-500 text-hackers-500 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group"></i> 1단계: 플래시 카드 학습
+                </button>
+                <button onclick="switchVocabSubTab('quiz')" id="vocab-subtab-quiz" class="py-3 px-6 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-spell-check"></i> 2단계: 어휘 자가 진단 테스트
+                </button>
+            </div>
+
+            <!-- 2-1단계: 플래시 어휘 리스트 및 카드 학습 공간 -->
+            <div id="vocab-study-area" class="space-y-6">
+                <!-- 어휘 플래시 카드 슬라이드 -->
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-8 shadow-lg min-h-[350px] flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute right-0 top-0 opacity-5 text-10xl font-extrabold p-4 select-none">VOCAB</div>
+                    <div class="flex justify-between items-center text-xs text-slate-400 border-b border-white/10 pb-3">
+                        <span id="flashcard-index">DAY 1 / 단어 1 of 20</span>
+                        <button onclick="toggleSaveWord()" class="text-lg hover:text-amber-400 transition-colors" id="flashcard-save-btn">
+                            <i class="fa-regular fa-star"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="my-4 text-center">
+                        <div class="flex items-center justify-center space-x-3">
+                            <h4 class="text-4xl sm:text-5xl font-black tracking-wide" id="flashcard-word">exploit</h4>
+                            <span class="text-xs text-slate-400 font-mono mt-2" id="flashcard-part">verb</span>
+                        </div>
+                        
+                        <!-- 발음 청취 구역 -->
+                        <div class="flex justify-center items-center gap-1.5 mt-3.5">
+                            <button onclick="speakWord('en-US')" class="bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition-all">
+                                <i class="fa-solid fa-volume-high text-hackers-100"></i> US
+                            </button>
+                            <button onclick="speakWord('en-GB')" class="bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition-all">
+                                <i class="fa-solid fa-volume-high text-cyan-200"></i> UK
+                            </button>
+                            <button onclick="speakWord('en-AU')" class="bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition-all">
+                                <i class="fa-solid fa-volume-high text-amber-200"></i> AU
+                            </button>
+                            <button onclick="speakWord('en-NZ')" class="bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition-all">
+                                <i class="fa-solid fa-volume-high text-emerald-200"></i> NZ
+                            </button>
+                        </div>
+
+                        <!-- 뜻 및 동의어, 고급 예문구역 -->
+                        <div id="flashcard-meaning-box" class="mt-6 transition-all duration-300 opacity-0 transform translate-y-2 space-y-3.5">
+                            <p class="text-hackers-100 text-lg font-semibold" id="flashcard-synonyms">utilize, make use of, take advantage of</p>
+                            <p class="text-white text-xl font-bold" id="flashcard-meaning">뜻: v. (부당하게) 이용하다</p>
+                            
+                            <!-- 예문 및 해석 박스 -->
+                            <div class="bg-white/5 border border-white/10 p-4 rounded-2xl text-left max-w-2xl mx-auto space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] text-rose-300 font-bold tracking-wide uppercase"><i class="fa-solid fa-quote-left mr-1"></i> TOEFL Sentence Context</span>
+                                    <button onclick="speakExample()" class="text-slate-400 hover:text-white text-xs flex items-center gap-1"><i class="fa-solid fa-circle-play"></i> 예문 읽기</button>
+                                </div>
+                                <p class="text-sm text-slate-100 font-medium leading-relaxed" id="flashcard-example">Example load error...</p>
+                                <p class="text-sm text-slate-400 font-medium" id="flashcard-example-ko">해석 로드 중...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10 pt-4">
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <button onclick="revealMeaning()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex-grow sm:flex-grow-0">
+                                <i class="fa-solid fa-eye mr-1"></i> 뜻 보기 (Space)
+                            </button>
+                            <button onclick="toggleAutoPlay()" id="autoplay-btn" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 flex-grow sm:flex-grow-0">
+                                <i class="fa-solid fa-play"></i> 자동 공부하기
+                            </button>
+                        </div>
+                        <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                            <button onclick="prevFlashCard()" class="bg-slate-700 hover:bg-slate-600 text-white p-3 rounded-xl transition-all flex-grow sm:flex-grow-0 text-center"><i class="fa-solid fa-arrow-left"></i></button>
+                            <button onclick="nextFlashCard()" class="bg-hackers-500 hover:bg-hackers-600 text-white px-6 py-3 rounded-xl font-bold transition-all flex-grow sm:flex-grow-0 text-center flex items-center justify-center gap-1">다음 <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 어휘 목록 테이블화 -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                        <h4 class="font-extrabold text-slate-800" id="vocab-table-title">DAY 어휘 단어 리스트</h4>
+                        <span class="text-xs text-slate-400">* 스피커 아이콘을 클릭하면 미국식(US) 발음으로 들려줍니다.</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100/50 text-slate-500 text-xs uppercase tracking-wider font-semibold border-b border-slate-200">
+                                    <th class="py-3 px-4 w-12 text-center">북마크</th>
+                                    <th class="py-3 px-4 w-14 text-center">발음</th>
+                                    <th class="py-3 px-4 w-12 text-center">번호</th>
+                                    <th class="py-3 px-4">영단어</th>
+                                    <th class="py-3 px-4">동의어 (Synonyms)</th>
+                                    <th class="py-3 px-4">우리말 뜻</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vocab-list-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- 테이블 동적 출력 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2-2단계: 보카 테스트 구역 -->
+            <div id="vocab-quiz-area" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 pb-4 gap-2">
+                    <div>
+                        <h4 class="font-bold text-lg text-slate-800">철자 빈칸 및 동의어 즉각 진단</h4>
+                        <p class="text-xs text-slate-500">배운 내용을 바탕으로 퀴즈를 풀며 어휘력을 완전히 각인시키세요.</p>
+                    </div>
+                    <button onclick="startVocabQuiz()" class="bg-hackers-500 hover:bg-hackers-600 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md transition-all">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> 테스트 새로고침
+                    </button>
+                </div>
+
+                <!-- 퀴즈 본문 렌더러 -->
+                <div id="quiz-container" class="space-y-6 divide-y divide-slate-100">
+                    <!-- 동적 생성 10문항 -->
+                </div>
+
+                <!-- 결과 제출 -->
+                <div class="pt-6 flex justify-between items-center">
+                    <span class="text-slate-500 text-sm font-semibold" id="quiz-progress-text">모든 문항을 풀고 제출해 주세요.</span>
+                    <button onclick="gradeVocabQuiz()" class="bg-slate-900 hover:bg-slate-800 text-white font-black px-8 py-4 rounded-2xl shadow-lg transition-transform active:scale-95 text-base">
+                        <i class="fa-solid fa-paper-plane mr-2"></i> 정답 확인 및 점수 기록하기
+                    </button>
+                </div>
+                
+                <div id="quiz-result-card" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-3">
+                    <h5 class="text-2xl font-black text-slate-800">테스트 진단 결과</h5>
+                    <div class="text-4xl font-black text-hackers-500" id="quiz-score-display">0 / 10</div>
+                    <p class="text-slate-600 text-sm max-w-md mx-auto" id="quiz-feedback-text">조금 더 복습해 봅시다! 철자와 뜻 동의어는 유기적으로 기억하는 것이 좋습니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             SECTION 3: READING (리딩 연습 문제)
+             ============================================== -->
+        <section id="section-reading" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-extrabold text-xl text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-file-invoice text-hackers-500"></i>
+                        토플 독해 실전 테스트 (Reading Practice)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">업로드 문서에 수록된 Day 2, 7, 12, 17, 22, 27, 32, 37의 실전 문제들을 수록하여 풀이 및 상세 역주 해설을 제공합니다.</p>
+                </div>
+                <div class="flex items-center gap-2 self-start md:self-auto">
+                    <label for="reading-day-select" class="text-sm font-semibold text-slate-600 whitespace-nowrap">지문 선택:</label>
+                    <select id="reading-day-select" onchange="loadReadingDay()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-hackers-600 focus:ring-2 focus:ring-hackers-500 focus:outline-none">
+                        <option value="2">Day 2: Oceanic Biodiversity</option>
+                        <option value="7">Day 7: Dolphin Intelligence</option>
+                        <option value="12">Day 12: Roman Military Logistics</option>
+                        <option value="17">Day 17: Stonehenge Purpose</option>
+                        <option value="22">Day 22: Continental Drift (대륙 이동설)</option>
+                        <option value="27">Day 27: Desertification (사막화)</option>
+                        <option value="32">Day 32: Oil Paint vs. Tempera Paint</option>
+                        <option value="37">Day 37: The Development of Printing in Europe</option>
+                        <option value="42">Day 42: The Black Death and Its Impact (흑사병)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 2-Column 리딩 전용 인터페이스 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                <!-- 좌측: 지문 박스 -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[550px] overflow-hidden">
+                    <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+                        <span class="text-xs font-black text-hackers-500 bg-hackers-50 border border-hackers-100 px-2.5 py-1 rounded">TOEFL Reading Passage</span>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="adjustFontSize('passage-text', 'dec')" class="text-slate-500 hover:text-slate-800 text-sm p-1.5"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                            <button onclick="adjustFontSize('passage-text', 'inc')" class="text-slate-500 hover:text-slate-800 text-sm p-1.5"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="p-6 overflow-y-auto leading-relaxed text-slate-700 space-y-4" id="passage-text" style="font-size: 15px;">
+                        <!-- 지문 동적 로드 -->
+                    </div>
+                    <div class="bg-slate-50 border-t border-slate-100 px-5 py-3 text-xs flex justify-between items-center">
+                        <span class="text-slate-400">마우스 드래그로 중요 문장을 짚으며 해석해 보세요.</span>
+                        <button onclick="toggleTranslation()" class="text-hackers-600 font-bold hover:underline">한글 해석 보기</button>
+                    </div>
+                </div>
+
+                <!-- 우측: 문제 및 해설 박스 -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between space-y-6 h-auto lg:h-[550px] overflow-y-auto">
+                    <div class="space-y-6">
+                        <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-400" id="reading-question-nav">Question 1 & 2 of 2</span>
+                            <span class="text-xs bg-slate-100 px-2 py-1 rounded text-slate-600 font-semibold" id="reading-points">배점: 각 1점</span>
+                        </div>
+
+                        <!-- 문제 1 영역 -->
+                        <div id="reading-q1-block" class="space-y-3">
+                            <h4 class="font-bold text-slate-900 leading-snug" id="q1-text">1. Why does the author mention Darwin's Origin of Species in the paragraph?</h4>
+                            <div class="space-y-2" id="q1-options">
+                                <!-- Options dynamically rendered -->
+                            </div>
+                        </div>
+
+                        <!-- 문제 2 영역 -->
+                        <div id="reading-q2-block" class="space-y-3 border-t border-slate-100 pt-5">
+                            <h4 class="font-bold text-slate-900 leading-snug" id="q2-text">2. The word <span class='bg-slate-200 px-1 rounded'>'propitious'</span> in the paragraph is closest in meaning to</h4>
+                            <div class="space-y-2" id="q2-options">
+                                <!-- Options dynamically rendered -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 정답 및 제출 행동 바 -->
+                    <div class="border-t border-slate-100 pt-4 flex flex-col sm:flex-row gap-3 justify-between items-center">
+                        <div class="text-xs text-slate-500" id="reading-status-txt">두 개 문항의 정답을 모두 선택하세요.</div>
+                        <div class="flex space-x-2 w-full sm:w-auto">
+                            <button onclick="checkReadingAnswers()" class="bg-hackers-500 hover:bg-hackers-600 text-white font-black px-6 py-3 rounded-xl shadow transition-all flex-grow text-center">정답 제출 및 분석</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 한글 해석 전용 어코디언 섹션 (기본 숨김) -->
+            <div id="reading-translation-section" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
+                <div class="border-b border-slate-200 pb-2 flex justify-between items-center">
+                    <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-language text-blue-500"></i>
+                        지문 한글 전문 번역 및 단서 분석
+                    </h4>
+                    <button onclick="toggleTranslation()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-times"></i></button>
+                </div>
+                <p id="reading-translated-paragraph" class="text-slate-600 text-sm leading-relaxed whitespace-pre-line">
+                    <!-- 동적 텍스트 -->
+                </p>
+                <!-- TOEFL 핵심 필수 어휘 및 구문 해설 카드 -->
+                <div class="bg-amber-50/40 border border-amber-100 p-5 rounded-xl space-y-3">
+                    <strong class="text-amber-800 block text-xs font-bold"><i class="fa-solid fa-book-open-reader mr-1.5"></i> TOEFL 핵심 필수 어휘 & 구문 해설</strong>
+                    <div id="reading-vocab-explanations" class="text-xs text-slate-700 space-y-3.5 divide-y divide-amber-100/50">
+                        <!-- 동적 주입 -->
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 text-xs">
+                    <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl">
+                        <strong class="text-emerald-800 block mb-1">Q1 정답 단서 및 팁</strong>
+                        <p class="text-emerald-700" id="q1-hint">로딩 중...</p>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl">
+                        <strong class="text-blue-800 block mb-1">Q2 정답 단서 및 어휘 팁</strong>
+                        <p class="text-blue-700" id="q2-hint">로딩 중...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             SECTION 4: SPEAKING (스피킹 면접 훈련)
+             ============================================== -->
+        <section id="section-speaking" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-extrabold text-xl text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-microphone-lines text-hackers-500"></i>
+                        토플 스피킹 면접 시뮬레이터 (Speaking Module)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Day 4, 9, 14, 19, 24, 29, 34, 39의 실전 스피킹 질문을 훈련하며, 브레인스토밍 및 아웃라인 완성 트랙킹을 제공합니다.</p>
+                </div>
+                <div class="flex items-center gap-2 self-start md:self-auto">
+                    <label for="speaking-day-select" class="text-sm font-semibold text-slate-600 whitespace-nowrap">토픽 선택:</label>
+                    <select id="speaking-day-select" onchange="loadSpeakingDay()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-hackers-600 focus:ring-2 focus:ring-hackers-500 focus:outline-none">
+                        <option value="4">Day 4: Spending Habits (지출 습관)</option>
+                        <option value="9">Day 9: Morning Routines (아침 루틴)</option>
+                        <option value="14">Day 14: Technology Dependence (기술 의존성)</option>
+                        <option value="19">Day 19: Best Learning Styles (학습 스타일)</option>
+                        <option value="24">Day 24: Food Preferences (음식 선호도)</option>
+                        <option value="29">Day 29: Weekend Activities (주말 활동)</option>
+                        <option value="34">Day 34: Travel Planning (여행 계획)</option>
+                        <option value="39">Day 39: Trying a New Hobby (새로운 취미)</option>
+                        <option value="44">Day 44: Community Engagement (지역 사회 참여)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 스피킹 시뮬레이터 메인 프레임 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- 좌측 7열: 인터뷰 퀘스천 및 오디오 모의 대답기 -->
+                <div class="lg:col-span-7 bg-slate-900 text-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between min-h-[450px] shadow-lg relative overflow-hidden">
+                    <div class="absolute right-0 bottom-0 opacity-5 text-10xl font-black pointer-events-none select-none">MIC</div>
+                    
+                    <div class="flex justify-between items-center border-b border-white/10 pb-4">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+                            <span class="text-xs font-black tracking-wider uppercase text-red-400">TOEFL Live Speaking Test</span>
+                        </div>
+                        <span class="text-xs text-slate-400 font-mono" id="speaking-day-indicator">Day 4</span>
+                    </div>
+
+                    <div class="my-8 space-y-4">
+                        <div class="flex items-start space-x-3">
+                            <div class="bg-hackers-500 p-2 rounded-lg text-sm mt-1 flex-shrink-0"><i class="fa-solid fa-headset"></i></div>
+                            <div>
+                                <span class="text-xs text-slate-400 font-bold uppercase block">Researcher's Prompt (연구원의 질문)</span>
+                                <h4 class="text-lg sm:text-xl font-bold mt-1 text-slate-100 leading-snug" id="speaking-english-prompt">...</h4>
+                            </div>
+                        </div>
+
+                        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl text-xs text-slate-300 leading-relaxed">
+                            <strong class="text-hackers-100 block mb-1"><i class="fa-solid fa-language"></i> 우리말 질문 해석</strong>
+                            <p id="speaking-korean-prompt">...</p>
+                        </div>
+                    </div>
+
+                    <!-- 실전 자가 녹음 및 타이머 시뮬레이션 -->
+                    <div class="bg-slate-800 rounded-2xl p-5 border border-white/10 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-slate-400 font-bold">Preparation / Response Timer</span>
+                            <span class="text-sm font-mono text-hackers-100 font-bold" id="speaking-timer-status">대기 중</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-4">
+                            <!-- 타이머 가로 바 -->
+                            <div class="flex-grow bg-slate-700 h-2 rounded-full overflow-hidden">
+                                <div id="timer-progress-bar" class="bg-hackers-500 h-full w-0 transition-all duration-1000"></div>
+                            </div>
+                            <span class="font-mono text-lg font-bold" id="timer-seconds">45s</span>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 justify-center">
+                            <button onclick="startPrepTimer()" class="bg-slate-700 hover:bg-slate-600 text-xs px-4 py-2.5 rounded-xl font-bold flex items-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-hourglass-start"></i> 준비 시간 시작 (15초)
+                            </button>
+                            <button onclick="startResponseTimer()" class="bg-hackers-500 hover:bg-hackers-600 text-xs px-4 py-2.5 rounded-xl font-extrabold flex items-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-microphone"></i> 답변 녹음 시작 (45초)
+                            </button>
+                            <button onclick="stopTimer()" class="bg-slate-600 hover:bg-slate-500 text-xs px-3 py-2.5 rounded-xl transition-all">
+                                <i class="fa-solid fa-square"></i> 정지
+                            </button>
+                        </div>
+
+                        <!-- 오디오 재생 플레이어 컨테이너 (녹음 완료 후 동적 노출) -->
+                        <div id="speaking-audio-player-container" class="hidden flex items-center justify-between bg-slate-700/50 border border-slate-600/50 p-3 rounded-2xl gap-3 animate-in fade-in duration-300">
+                            <span class="text-xs font-bold text-slate-300 whitespace-nowrap"><i class="fa-solid fa-circle-play text-hackers-400 mr-1.5"></i>내 답변 들어보기:</span>
+                            <audio id="speaking-audio-player" controls class="h-8 max-w-[200px] sm:max-w-xs flex-grow focus:outline-none"></audio>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 우측 5열: 가이드 라인 및 자가 피드백/스크립트 작성지 -->
+                <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h4 class="font-black text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-compass text-rose-500"></i>
+                                고득점 아이디어 가이드라인
+                            </h4>
+                            <p class="text-xs text-slate-500 mt-0.5">이 구조화 아웃라인을 바탕으로 조리있게 말해 보세요.</p>
+                        </div>
+
+                        <div class="bg-rose-50/50 border border-rose-100 p-4 rounded-2xl text-xs space-y-3" id="speaking-outline-container">
+                            <!-- Outline dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- 답변 스크립트 작성 연습기 -->
+                    <div class="space-y-2">
+                        <label for="speaking-user-text" class="text-xs font-extrabold text-slate-500 uppercase block">스피킹 자가 작성지 (Speaking Script draft)</label>
+                        <textarea id="speaking-user-text" placeholder="실전 답변으로 말할 텍스트를 여기에 직접 써보거나 아이디어를 확장해 보세요..." class="w-full h-32 bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm focus:ring-2 focus:ring-hackers-500 focus:outline-none focus:bg-white resize-none transition-all"></textarea>
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="saveSpeakingScript()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all text-center">
+                                <i class="fa-regular fa-floppy-disk mr-1.5"></i> 임시저장
+                            </button>
+                            <button onclick="getSpeakingFeedback()" class="bg-hackers-500 hover:bg-hackers-600 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all text-center">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> AI 첨삭 (beta)
+                            </button>
+                        </div>
+                        <div id="speaking-feedback-area" class="hidden mt-3 p-4 bg-indigo-50 border border-indigo-100 rounded-2xl text-xs space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                            <!-- Feedback content dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             SECTION 5: WRITING (라이팅 실수 클리닉)
+             ============================================== -->
+        <section id="section-writing" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-extrabold text-xl text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-pen-nib text-hackers-500"></i>
+                        토플 라이팅 빈출 실수 클리닉 (Writing Clinic)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Day 5, 10, 15, 20, 25, 30, 35, 40, 45의 실전 문법 및 실수 고쳐 쓰기 문제를 제공하여 완벽한 에세이를 작성할 수 있게 유도합니다.</p>
+                </div>
+                <div class="flex items-center gap-2 self-start md:self-auto">
+                    <label for="writing-day-select" class="text-sm font-semibold text-slate-600 whitespace-nowrap">훈련 에피소드:</label>
+                    <select id="writing-day-select" onchange="loadWritingDay()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-hackers-600 focus:ring-2 focus:ring-hackers-500 focus:outline-none">
+                        <option value="5">Day 5: 기본 문법 실수 10선</option>
+                        <option value="10">Day 10: 핵심 구문 실수 10선</option>
+                        <option value="15">Day 15: 구조 및 일치 실수 10선</option>
+                        <option value="20">Day 20: 문장 순서 배열(Scrambled) 훈련</option>
+                        <option value="25">Day 25: 문장 배열 실전 훈련</option>
+                        <option value="30">Day 30: 문장 배열 실전 훈련 (2)</option>
+                        <option value="35">Day 35: 에세이/이메일 라이팅 실전</option>
+                        <option value="40">Day 40 (1): 대학 식사 플랜 이메일 작성</option>
+                        <option value="40_scramble">Day 40 (2): 문장 순서 배열 종합 연습</option>
+                        <option value="45">Day 45 (1): 빌린 카메라 렌즈 관련 이메일 작성</option>
+                        <option value="45_scramble">Day 45 (2): 문장 순서 배열 종합 연습 (Day 45)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 라이팅 컨텐츠 카드 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6" id="writing-standard-pane">
+                <div class="border-b border-slate-100 pb-4 flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-lg text-slate-800">문법 및 구문 오류 정정 훈련</h4>
+                        <p class="text-xs text-slate-500">밑줄 치거나 잘 틀리는 핵심 위치를 찾아서 올바르게 수정 후 검토하세요.</p>
+                    </div>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full font-bold" id="writing-score-indicator">학습 진도율: 0%</span>
+                </div>
+
+                <!-- 문제 슬롯 그리드 (10개) -->
+                <div class="space-y-6 divide-y divide-slate-100" id="writing-sentences-container">
+                    <!-- 동적 오류 문항 생성 -->
+                </div>
+
+                <div class="pt-6 flex flex-col sm:flex-row gap-3 justify-between items-center border-t border-slate-100">
+                    <span class="text-xs text-slate-400">문장을 수정하고 '채점하기'를 누르거나 '정답 가이드'를 확인하세요.</span>
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <button onclick="gradeWritingClinic()" class="bg-slate-900 hover:bg-slate-800 text-white font-black px-6 py-3.5 rounded-xl transition-all shadow-lg flex-grow sm:flex-grow-0">
+                            <i class="fa-solid fa-spell-check mr-2"></i> 작성 문장 채점하기
+                        </button>
+                        <button onclick="revealAllWritingAnswers()" class="bg-hackers-500 hover:bg-hackers-600 text-white font-black px-6 py-3.5 rounded-xl transition-all shadow flex-grow sm:flex-grow-0">
+                            <i class="fa-solid fa-check-double mr-2"></i> 정답 공개
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 어순 배열 퀴즈 (Day 20 전용 스페셜 뷰어) -->
+            <div class="hidden bg-slate-900 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-lg space-y-6" id="writing-scrambled-pane">
+                <div class="border-b border-white/10 pb-4">
+                    <span class="bg-hackers-500 text-white text-xs font-black px-2.5 py-1 rounded">Sentence Scrambling Game</span>
+                    <h4 class="text-lg font-bold mt-2 text-slate-100">Day 20: 알맞은 문장 조립하기</h4>
+                    <p class="text-xs text-slate-400 mt-1">상황 질문에 알맞게, 하단의 단어들을 클릭 혹은 드래그해서 완전한 문장으로 배열해 보세요.</p>
+                </div>
+
+                <!-- 퀴즈 1~5 문항 순차 진행 -->
+                <div class="space-y-6">
+                    <div class="bg-slate-800 p-5 rounded-2xl border border-white/5 space-y-3">
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span id="scramble-q-index">Question 1 of 5</span>
+                            <span class="text-emerald-400 font-bold" id="scramble-success-indicator"></span>
+                        </div>
+                        <h5 class="text-base font-bold text-slate-200" id="scramble-context-text">대화 맥락...</h5>
+                        <p class="text-xs text-slate-400" id="scramble-hint-translation">한글 힌트 해석...</p>
+                    </div>
+
+                    <!-- 유저가 맞추고 있는 조립창 -->
+                    <div class="bg-slate-950 border-2 border-dashed border-slate-800 rounded-2xl p-6 min-h-[80px] flex flex-wrap gap-2 items-center" id="scramble-slots">
+                        <!-- 클릭된 단어 타일들 -->
+                    </div>
+
+                    <!-- 원천 제공 단어 타일들 -->
+                    <div class="flex flex-wrap gap-2.5 justify-center" id="scramble-source-chips">
+                        <!-- 선택 가능한 단어 칩들 -->
+                    </div>
+
+                    <!-- 오답 시 정답 및 해설 표시 영역 -->
+                    <div id="scramble-feedback-area" class="hidden bg-rose-950/50 border border-rose-900/50 p-5 rounded-2xl space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-rose-400 font-bold text-sm">
+                                <i class="fa-solid fa-circle-info"></i> 정답 확인 및 해설
+                            </div>
+                            <button onclick="skipToNextScramble()" class="bg-rose-500 hover:bg-rose-600 text-white text-[10px] px-3 py-1 rounded-lg font-bold transition-all">
+                                다음 문제로 넘어가기 <i class="fa-solid fa-chevron-right ml-1"></i>
+                            </button>
+                        </div>
+                        <p id="scramble-correct-answer" class="text-sm text-white font-bold font-mono leading-relaxed"></p>
+                        <p id="scramble-explanation" class="text-xs text-slate-400 leading-relaxed"></p>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-4">
+                        <button onclick="resetCurrentScramble()" class="bg-slate-800 hover:bg-slate-700 text-xs px-4 py-2.5 rounded-xl font-bold transition-all">
+                            <i class="fa-solid fa-arrow-rotate-left mr-1.5"></i> 초기화
+                        </button>
+                        <div class="flex space-x-2">
+                            <button onclick="checkScrambleAnswer()" class="bg-hackers-500 hover:bg-hackers-600 text-xs px-6 py-2.5 rounded-xl font-black transition-all">
+                                정답 검증 및 다음 문장
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 에세이/이메일 라이팅 (Day 35/40/45) -->
+            <div class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6" id="writing-task-pane">
+                <div class="border-b border-slate-100 pb-4">
+                    <h4 class="font-bold text-lg text-slate-800" id="writing-task-title">Day 35/40/45: 실전 에세이/이메일 라이팅</h4>
+                    <p class="text-xs text-slate-500 mt-1">주어진 주제에 맞춰 글을 작성하고 AI 피드백을 받아보세요.</p>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+                    <div class="space-y-2">
+                        <span class="text-[10px] font-black bg-slate-800 text-white px-2 py-0.5 rounded">WRITING PROMPT</span>
+                        <p class="text-sm font-bold text-slate-800 leading-relaxed" id="writing-task-prompt"></p>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 border border-slate-200">
+                        <span class="text-[10px] font-black text-slate-400 block mb-1 uppercase">Translation (해석)</span>
+                        <p class="text-xs text-slate-600 leading-relaxed" id="writing-task-translation"></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h5 class="text-sm font-bold text-slate-700"><i class="fa-solid fa-pen mr-1.5"></i> 나의 답변 작성</h5>
+                            <span class="text-[10px] text-slate-400 font-mono" id="writing-task-char-count">0 characters</span>
+                        </div>
+                        <textarea id="writing-task-input" class="w-full h-80 bg-white border-2 border-slate-200 rounded-2xl p-5 text-sm leading-relaxed focus:border-hackers-500 focus:outline-none transition-all placeholder:text-slate-300" placeholder="여기에 영어로 답변을 작성하세요..."></textarea>
+                        
+                        <div class="flex gap-2">
+                            <button onclick="getWritingTaskFeedback()" class="flex-grow bg-slate-900 hover:bg-slate-800 text-white font-black py-4 rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> AI 첨삭 및 피드백 받기
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h5 class="text-sm font-bold text-slate-700"><i class="fa-solid fa-lightbulb mr-1.5"></i> 아웃라인 및 모범 답안</h5>
+                        </div>
+                        <div class="bg-amber-50 rounded-2xl p-5 border border-amber-100 min-h-[150px]">
+                            <span class="text-[10px] font-black text-amber-600 block mb-2 uppercase">Outline (아웃라인 가이드)</span>
+                            <div class="text-xs text-amber-900 leading-relaxed space-y-2" id="writing-task-outline"></div>
+                        </div>
+                        <div class="bg-emerald-50 rounded-2xl p-5 border border-emerald-100 min-h-[150px]">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-black text-emerald-600 uppercase">Model Answer (모범 답안)</span>
+                                <button onclick="toggleWritingModelAnswer()" class="text-[10px] font-bold text-emerald-700 hover:underline">보기/숨기기</button>
+                            </div>
+                            <div class="text-xs text-emerald-900 leading-relaxed hidden" id="writing-task-model-answer"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI 피드백 결과 영역 -->
+                <div id="writing-task-feedback-area" class="hidden bg-white border-2 border-hackers-200 rounded-3xl p-6 sm:p-8 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div class="flex items-center gap-3 border-b border-hackers-100 pb-4">
+                        <div class="w-10 h-10 bg-hackers-500 rounded-full flex items-center justify-center text-white shadow-lg shadow-hackers-200">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-extrabold text-hackers-900">AI Writing Feedback</h4>
+                            <p class="text-[10px] text-hackers-600 font-bold uppercase tracking-widest">Real-time Grammar & Structure Analysis</p>
+                        </div>
+                    </div>
+                    <div id="writing-task-feedback-content" class="prose prose-sm max-w-none text-slate-700 prose-strong:text-hackers-600 prose-strong:font-black">
+                        <!-- AI 피드백 내용 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             SECTION 6: WRONG NOTE (오답 모아 풀기)
+             ============================================== -->
+        <section id="section-wrong-note" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-extrabold text-xl text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-question text-hackers-500"></i>
+                        오답 모아 풀기
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">보카, 리딩, 라이팅에서 틀린 문제를 자동으로 모아 다시 확인하고 복습 완료 처리할 수 있습니다.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 self-start md:self-auto">
+                    <button onclick="renderWrongNotes()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-all">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i> 새로고침
+                    </button>
+                    <button onclick="clearWrongNotes()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-4 py-2.5 rounded-xl transition-all">
+                        <i class="fa-solid fa-trash-can mr-1.5"></i> 전체 비우기
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="p-3 bg-blue-50 text-blue-500 rounded-xl"><i class="fa-solid fa-book text-2xl"></i></div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400">보카 오답</p>
+                        <h4 class="text-2xl font-bold text-slate-800" id="wrong-stat-vocab">0개</h4>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="p-3 bg-emerald-50 text-emerald-500 rounded-xl"><i class="fa-solid fa-book-open text-2xl"></i></div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400">리딩 오답</p>
+                        <h4 class="text-2xl font-bold text-slate-800" id="wrong-stat-reading">0개</h4>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="p-3 bg-purple-50 text-purple-500 rounded-xl"><i class="fa-solid fa-pen-nib text-2xl"></i></div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400">라이팅 오답</p>
+                        <h4 class="text-2xl font-bold text-slate-800" id="wrong-stat-writing">0개</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h4 class="font-extrabold text-slate-800">누적 오답 리스트</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">정답을 확인한 뒤 다시 원래 문제로 이동하거나, 숙지한 항목은 복습 완료 처리하세요.</p>
+                    </div>
+                    <span class="text-xs text-slate-400 font-bold" id="wrong-total-count">총 0개</span>
+                </div>
+                <div id="wrong-note-empty" class="p-10 text-center text-slate-400 text-sm font-bold">
+                    아직 저장된 오답이 없습니다. 문제를 풀고 틀린 항목이 생기면 이곳에 자동으로 모입니다.
+                </div>
+                <div id="wrong-note-list" class="hidden divide-y divide-slate-100">
+                    <!-- 오답 항목 동적 렌더링 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-xs mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-2">
+                <span class="text-white font-black">HACKERS MASTER CO-LAB</span>
+                <span class="text-slate-600">|</span>
+                <span>토플 빡센 스터디 마스터 모바일 학습 웹앱</span>
+            </div>
+            <p>&copy; 2026 Hackers TOEFL Learning Content Trainer. Built for Perfect Mastery.</p>
+        </div>
+    </footer>
+
+    <!-- 자바스크립트 비즈니스 로직 및 통합 데이터베이스 세팅 -->
+    <script src="js/utils.js"></script>
+    <script src="js/state.js"></script>
+    <script src="data.js"></script>
+    <script>
+        // 초기 구동화 로드 함수
+        window.onload = async function() {
+            loadSavedState();
+            renderPlannerRoadmap();
+            changeTab('dashboard');
+            loadVocabDay();
+            loadReadingDay();
+            loadSpeakingDay();
+            loadWritingDay();
+            renderWrongNotes();
+            updateGlobalProgressBar();
+
+            // Day 35/40/45 라이팅 글자수 트래커 활성화
+            document.getElementById('writing-task-input').addEventListener('input', updateWritingCharCount);
+
+            // 로컬 서버 백업 파일로부터 비동기 상태 자동 복원
+            await loadServerState();
+
+            // ── 클라우드 동기화 초기화 ──
+            initCloudSync();
+        };
+
+        // iPadOS 및 모바일 지원 백업 텍역 토글
+        function toggleTextBackupArea() {
+            const area = document.getElementById('text-backup-area');
+            area.classList.toggle('hidden');
+            
+            // 토글 열릴 때 현재 진행상황 JSON 문자열 텍스트 박스에 자동 주입
+            if (!area.classList.contains('hidden')) {
+                const backupData = {
+                    savedWords: state.savedWords,
+                    writingUserDrafts: state.writingUserDrafts,
+                    wrongNotes: state.wrongNotes,
+                    userProgress: state.userProgress
+                };
+                document.getElementById('progress-text-box').value = JSON.stringify(backupData, null, 2);
+            }
+        }
+
+        // 수동 백업 JSON 파일 내보내기 (Blob 구조 최적화 - iPadOS 완벽 대응)
+        function exportProgressJSON() {
+            const backupData = {
+                savedWords: state.savedWords,
+                writingUserDrafts: state.writingUserDrafts,
+                wrongNotes: state.wrongNotes,
+                userProgress: state.userProgress
+            };
+
+            const jsonString = JSON.stringify(backupData, null, 2);
+            const blob = new Blob([jsonString], { type: "application/json;charset=utf-8" });
+            const blobUrl = URL.createObjectURL(blob);
+
+            const downloadAnchor = document.createElement('a');
+            const today = new Date().toISOString().slice(0, 10);
+            
+            downloadAnchor.href = blobUrl;
+            downloadAnchor.download = `hackers_toefl_progress_${today}.json`;
+            
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            
+            // 리소스 정리 (Garbage Collection 완화)
+            document.body.removeChild(downloadAnchor);
+            URL.revokeObjectURL(blobUrl);
+
+            showToast("진행 상황이 파일 다운로드 폴더에 안전하게 백업되었습니다!", "success");
+        }
+
+        // iPadOS 클립보드 직접 복사 기능 (iframe 환경 극복을 위해 구형 execCommand 호환 적용)
+        function copyBackupText() {
+            const textBox = document.getElementById('progress-text-box');
+            
+            // 임시 textarea 요소를 생성하여 iframe 보안 정책 우회
+            const tempEl = document.createElement('textarea');
+            tempEl.value = textBox.value;
+            document.body.appendChild(tempEl);
+            tempEl.select();
+            tempEl.setSelectionRange(0, 99999); // 모바일 디바이스 지원
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("진행 데이터 텍스트가 클립보드에 복사되었습니다! 메모장에 보관해 주세요.", "success");
+                } else {
+                    showToast("복사 실패. 직접 텍스트를 선택 후 복사해 주세요.", "error");
+                }
+            } catch (err) {
+                showToast("복사 중 에러가 발생했습니다. 직접 드래그하여 복사해 주세요.", "error");
+            }
+            
+            document.body.removeChild(tempEl);
+        }
+
+        // 수동 복원 전용 텍스트 주입 함수
+        function importBackupText() {
+            const textBox = document.getElementById('progress-text-box');
+            const rawText = (textBox.value || '').trim();
+
+            if (!rawText) {
+                showToast("복구할 데이터 텍스트를 입력창에 붙여넣은 뒤 실행해 주세요.", "error");
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(rawText);
+                
+                state.savedWords = parsed.savedWords || {};
+                state.writingUserDrafts = parsed.writingUserDrafts || {};
+                state.wrongNotes = parsed.wrongNotes || {};
+                state.userProgress = parsed.userProgress || {
+                    vocabDaysChecked: {},
+                    quizHighScores: {},
+                    readingSolved: {},
+                    writingSentencesSolved: {}
+                };
+
+                // 로컬 스토리지 보존 및 UI 전체 새로고침
+                saveStateToLocal();
+                renderPlannerRoadmap();
+                loadVocabDay();
+                loadReadingDay();
+                loadSpeakingDay();
+                loadWritingDay();
+                renderWrongNotes();
+                updateGlobalProgressBar();
+
+                showToast("진행 데이터 복원이 성공적으로 마무리되었습니다!", "success");
+                document.getElementById('text-backup-area').classList.add('hidden');
+            } catch (err) {
+                console.error("데이터 복구 구조적 오류", err);
+                showToast("유효하지 않은 백업 텍스트 구조입니다. 전체 괄호 형태가 일치하는지 확인해 주세요.", "error");
+            }
+        }
+
+        // 수동 백업 JSON 파일 가져오기 (Import)
+        function importProgressJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    
+                    state.savedWords = parsed.savedWords || {};
+                    state.writingUserDrafts = parsed.writingUserDrafts || {};
+                    state.wrongNotes = parsed.wrongNotes || {};
+                    state.userProgress = parsed.userProgress || {
+                        vocabDaysChecked: {},
+                        quizHighScores: {},
+                        readingSolved: {},
+                        writingSentencesSolved: {}
+                    };
+
+                    // 스토리지에 즉시 동기화
+                    saveStateToLocal();
+                    
+                    // UI 전면 리프레시
+                    renderPlannerRoadmap();
+                    loadVocabDay();
+                    loadReadingDay();
+                    loadSpeakingDay();
+                    loadWritingDay();
+                    renderWrongNotes();
+                    updateGlobalProgressBar();
+
+                    showToast("이전에 학습했던 진행 상황 파일이 완벽하게 복원되었습니다!", "success");
+                } catch(err) {
+                    console.error("복원 실패", err);
+                    showToast("유효하지 않은 진행 상황 백업 파일입니다. 파일을 다시 확인해 주세요.", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ════════════════════════════════════════════
+        // ☁️ 클라우드 동기화 기능 (JSONBin.io 기반)
+        // ════════════════════════════════════════════
+
+        // UUID v4 생성 (고유 사용자 ID)
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // 클라우드 메타데이터 로컬 저장
+        function saveCloudMeta() {
+            localStorage.setItem('hackers_cloud_meta', JSON.stringify({
+                userId: state.userId,
+                cloudBinId: state.cloudBinId,
+                cloudLastSaved: state.cloudLastSaved
+            }));
+        }
+
+        // 클라우드 동기화 UI 업데이트
+        function updateCloudSyncUI() {
+            const statusEl = document.getElementById('cloud-sync-status');
+            const idDisplayEl = document.getElementById('cloud-sync-id-display');
+            const lastSavedEl = document.getElementById('cloud-last-saved');
+            const enableBtn = document.getElementById('cloud-enable-btn');
+            const restoreSection = document.getElementById('cloud-restore-section');
+            const manualSection = document.getElementById('cloud-restore-manual');
+
+            if (!statusEl) return;
+
+            if (state.cloudSyncEnabled && state.cloudBinId) {
+                statusEl.className = 'flex items-center gap-1.5 text-xs font-bold text-emerald-600';
+                statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> 클라우드 자동 저장 활성화됨';
+                if (idDisplayEl) {
+                    idDisplayEl.classList.remove('hidden');
+                    document.getElementById('cloud-user-id-text').innerText = state.cloudBinId;
+                }
+                if (lastSavedEl && state.cloudLastSaved) {
+                    lastSavedEl.innerText = `마지막 클라우드 저장: ${new Date(state.cloudLastSaved).toLocaleString('ko-KR')}`;
+                    lastSavedEl.classList.remove('hidden');
+                }
+                if (enableBtn) enableBtn.classList.add('hidden');
+                if (restoreSection) restoreSection.classList.remove('hidden');
+                if (manualSection) manualSection.classList.add('hidden');
+            } else {
+                statusEl.className = 'flex items-center gap-1.5 text-xs font-bold text-slate-500';
+                statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span> 클라우드 동기화 비활성화 상태';
+                if (idDisplayEl) idDisplayEl.classList.add('hidden');
+                if (lastSavedEl) lastSavedEl.classList.add('hidden');
+                if (enableBtn) enableBtn.classList.remove('hidden');
+                if (restoreSection) restoreSection.classList.add('hidden');
+                if (manualSection) manualSection.classList.remove('hidden');
+            }
+        }
+
+        // 클라우드 동기화 초기화 (앱 시작 시 호출)
+        async function initCloudSync() {
+            updateCloudSyncUI();
+
+            // 이미 클라우드 ID가 있으면 최신 데이터 자동 로드
+            if (state.cloudSyncEnabled && state.cloudBinId) {
+                await cloudSyncLoad(state.cloudBinId);
+            }
+        }
+
+        // 클라우드 동기화 활성화 (최초 1회: 새 Bin 생성)
+        async function enableCloudSync() {
+            const btn = document.getElementById('cloud-enable-btn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> 클라우드 연결 중...';
+            }
+
+            try {
+                // 새 userId 생성
+                if (!state.userId) {
+                    state.userId = generateUUID();
+                }
+
+                const payload = {
+                    savedWords: state.savedWords,
+                    writingUserDrafts: state.writingUserDrafts,
+                    wrongNotes: state.wrongNotes,
+                    userProgress: state.userProgress
+                };
+
+                const res = await fetch('/api/cloud-sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: state.userId, data: payload })
+                });
+
+                if (!res.ok) {
+                    const errData = await res.json();
+                    if (errData.fallback) {
+                        // API 키 미설정 → 오프라인 모드 안내
+                        showToast('⚠️ 클라우드 동기화를 사용하려면 Netlify에 JSONBIN_API_KEY 환경변수를 설정해 주세요.', 'error');
+                    } else {
+                        throw new Error(errData.error || '알 수 없는 오류');
+                    }
+                    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i> 클라우드 자동 저장 활성화'; }
+                    return;
+                }
+
+                const result = await res.json();
+                state.cloudBinId = result.binId;
+                state.cloudSyncEnabled = true;
+                state.cloudLastSaved = new Date().toISOString();
+                saveCloudMeta();
+                updateCloudSyncUI();
+                showToast('☁️ 클라우드 자동 저장이 활성화되었습니다! ID를 기록해두세요.', 'success');
+            } catch (err) {
+                console.error('클라우드 동기화 활성화 실패:', err);
+                showToast(`클라우드 연결 실패: ${err.message}`, 'error');
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i> 클라우드 자동 저장 활성화'; }
+            }
+        }
+
+        // 클라우드에 현재 진도 저장
+        async function cloudSyncSave(payload) {
+            if (!state.cloudBinId) return;
+            try {
+                const res = await fetch('/api/cloud-sync', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ binId: state.cloudBinId, userId: state.userId, data: payload })
+                });
+                if (res.ok) {
+                    state.cloudLastSaved = new Date().toISOString();
+                    saveCloudMeta();
+                    updateCloudSyncUI();
+                    console.log('☁️ 클라우드 자동 저장 완료:', state.cloudLastSaved);
+                }
+            } catch (err) {
+                console.error('클라우드 저장 실패:', err);
+            }
+        }
+
+        // 클라우드에서 진도 불러오기 및 병합
+        async function cloudSyncLoad(binId) {
+            try {
+                const res = await fetch(`/api/cloud-sync?binId=${encodeURIComponent(binId)}`);
+                if (!res.ok) return;
+                const cloudData = await res.json();
+
+                if (!cloudData || (!cloudData.userProgress && !cloudData.savedWords)) return;
+
+                console.log('☁️ 클라우드 데이터 복원 및 병합 중...');
+                state.savedWords = { ...state.savedWords, ...(cloudData.savedWords || {}) };
+                state.writingUserDrafts = { ...state.writingUserDrafts, ...(cloudData.writingUserDrafts || {}) };
+                state.wrongNotes = { ...state.wrongNotes, ...(cloudData.wrongNotes || {}) };
+
+                const cp = cloudData.userProgress || {};
+                state.userProgress.vocabDaysChecked = { ...state.userProgress.vocabDaysChecked, ...(cp.vocabDaysChecked || {}) };
+                state.userProgress.quizHighScores = { ...state.userProgress.quizHighScores, ...(cp.quizHighScores || {}) };
+                state.userProgress.readingSolved = { ...state.userProgress.readingSolved, ...(cp.readingSolved || {}) };
+                state.userProgress.writingSentencesSolved = { ...state.userProgress.writingSentencesSolved, ...(cp.writingSentencesSolved || {}) };
+
+                // 병합 결과를 로컬에도 저장
+                localStorage.setItem('hackers_toefl_study', JSON.stringify({
+                    savedWords: state.savedWords,
+                    writingUserDrafts: state.writingUserDrafts,
+                    wrongNotes: state.wrongNotes,
+                    userProgress: state.userProgress
+                }));
+
+                // UI 전면 리프레시
+                renderPlannerRoadmap();
+                loadVocabDay();
+                loadReadingDay();
+                loadSpeakingDay();
+                loadWritingDay();
+                renderWrongNotes();
+                updateGlobalProgressBar();
+                updateCloudSyncUI();
+
+                if (cloudData.savedAt) {
+                    state.cloudLastSaved = cloudData.savedAt;
+                    saveCloudMeta();
+                }
+            } catch (err) {
+                console.error('클라우드 데이터 불러오기 실패:', err);
+            }
+        }
+
+        // 클라우드 ID로 수동 복원
+        async function restoreFromCloudId() {
+            const input = document.getElementById('cloud-restore-input');
+            const binId = (input?.value || '').trim();
+            if (!binId) {
+                showToast('복원할 클라우드 ID를 입력해 주세요.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('cloud-restore-btn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> 복원 중...'; }
+
+            try {
+                await cloudSyncLoad(binId);
+                // 복원된 BinId를 현재 상태에 등록
+                state.cloudBinId = binId;
+                state.cloudSyncEnabled = true;
+                if (!state.userId) state.userId = generateUUID();
+                saveCloudMeta();
+                updateCloudSyncUI();
+                if (input) input.value = '';
+                showToast('☁️ 클라우드 데이터가 성공적으로 복원되었습니다!', 'success');
+            } catch (err) {
+                showToast(`복원 실패: ${err.message}`, 'error');
+            }
+
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-rotate-left mr-1"></i> ID로 복원'; }
+        }
+
+        // 클라우드 동기화 해제
+        function disableCloudSync() {
+            if (!confirm('클라우드 자동 저장을 해제하시겠습니까? 저장된 클라우드 데이터는 삭제되지 않습니다.')) return;
+            state.cloudSyncEnabled = false;
+            state.cloudBinId = null;
+            state.userId = null;
+            state.cloudLastSaved = null;
+            localStorage.removeItem('hackers_cloud_meta');
+            updateCloudSyncUI();
+            showToast('클라우드 자동 저장이 해제되었습니다.', 'info');
+        }
+
+        // 클라우드 ID 클립보드 복사
+        function copyCloudId() {
+            const idText = document.getElementById('cloud-user-id-text')?.innerText || '';
+            if (!idText) return;
+
+            const tempEl = document.createElement('textarea');
+            tempEl.value = idText;
+            document.body.appendChild(tempEl);
+            tempEl.select();
+            tempEl.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('클라우드 ID가 클립보드에 복사되었습니다!', 'success');
+            } catch (err) {
+                showToast('복사 실패. ID를 직접 선택하여 복사해 주세요.', 'error');
+            }
+            document.body.removeChild(tempEl);
+        }
+
+        // 글로벌 학습 성취도 바 갱신
+        function updateGlobalProgressBar() {
+            // 계산 공식: 
+            // 1. 어휘 (18일 * 2가중치: 출석+퀴즈) = 36
+            // 2. 리딩 (9일 * 1가중치) = 9
+            // 3. 라이팅 문장 (66문항 * 1가중치) = 66
+            // 4. 스피킹 (9일 * 1가중치) = 9
+            // 5. 라이팅 에세이 (3일 * 1가중치: 35,40,45) = 3
+            // 총합: 123
+            const totalTasks = 36 + 9 + 66 + 9 + 3;
+            let accomplished = 0;
+
+            // 보카 진척도 카운트 (체크 + 퀴즈80점)
+            ["1", "3", "6", "8", "11", "13", "16", "18", "21", "23", "26", "28", "31", "33", "36", "38", "41", "43"].forEach(d => {
+                if (state.userProgress.vocabDaysChecked[d]) accomplished += 1;
+                if (state.userProgress.quizHighScores[d] >= 80) accomplished += 1;
+            });
+
+            // 리딩 완주율
+            ["2", "7", "12", "17", "22", "27", "32", "37", "42"].forEach(d => {
+                if (state.userProgress.readingSolved[d]) accomplished += 1;
+            });
+
+            // 라이팅 문법완성율
+            Object.keys(state.userProgress.writingSentencesSolved).forEach(key => {
+                // writing-task-35 등은 제외 (에세이 태스크로 별도 집계)
+                if (state.userProgress.writingSentencesSolved[key] && !key.startsWith('writing-task-')) {
+                    accomplished += 1;
+                }
+            });
+
+            // 스피킹 완주율
+            ["4", "9", "14", "19", "24", "29", "34", "39", "44"].forEach(d => {
+                if (state.userProgress.speakingCompleted[d]) accomplished += 1;
+            });
+
+            // 라이팅 에세이 완주율
+            ["35", "40", "45"].forEach(d => {
+                if (state.userProgress.writingTasksCompleted[d]) accomplished += 1;
+            });
+
+            const percent = Math.min(100, Math.round((accomplished / totalTasks) * 100));
+            document.getElementById('global-progress').innerText = `학습률 ${percent}%`;
+
+            // 스탯 갱신
+            let wordsMarkedCount = Object.keys(state.savedWords).filter(k => state.savedWords[k]).length;
+            document.getElementById('stat-vocab-count').innerText = `${wordsMarkedCount} / 360개`;
+
+            let quizScores = Object.values(state.userProgress.quizHighScores);
+            let avgQuiz = quizScores.length > 0 ? Math.round(quizScores.reduce((a,b)=>a+b, 0) / quizScores.length) : 0;
+            document.getElementById('stat-quiz-score').innerText = `${avgQuiz}점`;
+
+            let readingCorrectCount = Object.values(state.userProgress.readingSolved).filter(v => v).length;
+            document.getElementById('stat-reading-score').innerText = `${readingCorrectCount} / 9개 지문`;
+
+            let writingSentenceCount = Object.keys(state.userProgress.writingSentencesSolved)
+                .filter(k => state.userProgress.writingSentencesSolved[k] && !k.startsWith('writing-task-')).length;
+            let writingEssayCount = Object.values(state.userProgress.writingTasksCompleted).filter(v => v).length;
+            document.getElementById('stat-writing-score').innerText = `문법 ${writingSentenceCount}/66 | 에세이 ${writingEssayCount}/3`;
+
+            let speakingCount = Object.values(state.userProgress.speakingCompleted).filter(v => v).length;
+            if (document.getElementById('stat-speaking-score')) {
+                document.getElementById('stat-speaking-score').innerText = `${speakingCount} / 9개 과제`;
+            }
+        }
+
+        }
+
+        function recordWrongItem(item) {
+            const key = `${item.type}-${item.id}`;
+            state.wrongNotes[key] = {
+                ...item,
+                savedAt: new Date().toISOString()
+            };
+            saveStateToLocal();
+        }
+
+        function removeWrongItem(key, silent = false) {
+            if (!state.wrongNotes[key]) return;
+            delete state.wrongNotes[key];
+            saveStateToLocal();
+            renderWrongNotes();
+            if (!silent) showToast("오답노트에서 복습 완료 처리했습니다.", "success");
+        }
+
+        function clearWrongNotes() {
+            const count = Object.keys(state.wrongNotes).length;
+            if (!count) {
+                showToast("비울 오답이 없습니다.", "info");
+                return;
+            }
+            if (!confirm(`저장된 오답 ${count}개를 모두 삭제할까요?`)) return;
+            state.wrongNotes = {};
+            saveStateToLocal();
+            renderWrongNotes();
+            showToast("오답노트를 모두 비웠습니다.", "success");
+        }
+
+        function getWrongNoteList() {
+            return Object.entries(state.wrongNotes)
+                .map(([key, item]) => ({ key, ...item }))
+                .sort((a, b) => new Date(b.savedAt || 0) - new Date(a.savedAt || 0));
+        }
+
+        function renderWrongNotes() {
+            const listEl = document.getElementById('wrong-note-list');
+            const emptyEl = document.getElementById('wrong-note-empty');
+            if (!listEl || !emptyEl) return;
+
+            const items = getWrongNoteList();
+            const counts = items.reduce((acc, item) => {
+                acc[item.type] = (acc[item.type] || 0) + 1;
+                return acc;
+            }, {});
+
+            document.getElementById('wrong-stat-vocab').innerText = `${counts.vocab || 0}개`;
+            document.getElementById('wrong-stat-reading').innerText = `${counts.reading || 0}개`;
+            document.getElementById('wrong-stat-writing').innerText = `${counts.writing || 0}개`;
+            document.getElementById('wrong-total-count').innerText = `총 ${items.length}개`;
+
+            if (!items.length) {
+                listEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                listEl.innerHTML = '';
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.classList.remove('hidden');
+            listEl.innerHTML = items.map(item => {
+                const typeLabel = item.type === 'vocab' ? '보카' : item.type === 'reading' ? '리딩' : '라이팅';
+                const typeClass = item.type === 'vocab' ? 'bg-blue-50 text-blue-600' : item.type === 'reading' ? 'bg-emerald-50 text-emerald-600' : 'bg-purple-50 text-purple-600';
+                const savedDate = item.savedAt ? new Date(item.savedAt).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+                return `
+                    <div class="p-5 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="${typeClass} text-xs font-black px-2.5 py-1 rounded-full">${typeLabel}</span>
+                                    <span class="text-xs text-slate-400 font-bold">Day ${escapeHtml(item.day)} ${escapeHtml(item.label || '')}</span>
+                                    <span class="text-xs text-slate-300">${escapeHtml(savedDate)}</span>
+                                </div>
+                                <h5 class="font-black text-slate-900 leading-snug">${escapeHtml(item.title)}</h5>
+                            </div>
+                            <div class="flex gap-2 shrink-0">
+                                <button onclick="retryWrongItem('${item.key}')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition-all">
+                                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> 다시 풀기
+                                </button>
+                                <button onclick="removeWrongItem('${item.key}')" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold px-3 py-2 rounded-xl transition-all">
+                                    <i class="fa-solid fa-check mr-1"></i> 완료
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-rose-50 border border-rose-100 p-3 rounded-xl">
+                                <strong class="text-rose-700 block mb-1">내 답</strong>
+                                <span class="text-slate-700 leading-relaxed">${escapeHtml(item.userAnswer || '미입력')}</span>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-100 p-3 rounded-xl">
+                                <strong class="text-emerald-700 block mb-1">정답</strong>
+                                <span class="text-slate-700 leading-relaxed">${escapeHtml(item.correctAnswer)}</span>
+                            </div>
+                        </div>
+                        ${item.explanation ? `<div class="bg-slate-50 border border-slate-100 p-3 rounded-xl text-xs text-slate-600 leading-relaxed">${escapeHtml(item.explanation)}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function retryWrongItem(key) {
+            const item = state.wrongNotes[key];
+            if (!item) return;
+
+            if (item.type === 'vocab') {
+                document.getElementById('vocab-day-select').value = String(item.day);
+                changeTab('vocab');
+                loadVocabDay();
+                switchVocabSubTab('quiz');
+                // 해당 단어 퀴즈로 바로 이동 로직 (생략 - 기존 랜덤 퀴즈 로직 유지)
+            } else if (item.type === 'reading') {
+                document.getElementById('reading-day-select').value = String(item.day);
+                changeTab('reading');
+                loadReadingDay();
+                // 해당 문제로 이동 로직 (생략 - 기존 랜덤 퀴즈 로직 유지)
+            } else if (item.type === 'writing') {
+                document.getElementById('writing-day-select').value = String(item.day);
+                changeTab('writing');
+                
+                // [개선] 모드에 따른 분기 처리
+                const isScramble = item.day === '20' || item.day === '25' || item.day === '30' || item.day === '40_scramble' || item.day === '45_scramble';
+                
+                if (isScramble) {
+                    // 스크램블 모드인 경우 인덱스 설정 후 로드
+                    state.writingDay = item.day;
+                    const match = item.id.match(/-(\d+)$/);
+                    const qId = match ? parseInt(match[1]) : 1;
+                    state.scrambleIdx = qId - 1;
+                    
+                    const stdPane = document.getElementById('writing-standard-pane');
+                    const scrPane = document.getElementById('writing-scrambled-pane');
+                    const tskPane = document.getElementById('writing-task-pane');
+                    
+                    stdPane.classList.add('hidden');
+                    scrPane.classList.remove('hidden');
+                    tskPane.classList.add('hidden');
+                    
+                    startScrambleGame();
+                    scrPane.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    loadWritingDay();
+                    // 해당 문항으로 바로 이동 (id 기반 - Clinical Mode)
+                    setTimeout(() => {
+                        const el = document.getElementById(`writing-sentence-${item.id.split('-').pop()}`);
+                        if (el) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            el.classList.add('ring-4', 'ring-hackers-300');
+                            setTimeout(() => el.classList.remove('ring-4', 'ring-hackers-300'), 2000);
+                        }
+                    }, 100);
+                }
+            }
+        }
+
+        // 모바일 메뉴 핸들러
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+        document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+
+        // 탭 체인저
+        function changeTab(tabName) {
+            stopAutoPlay();
+            state.currentTab = tabName;
+
+            // 모든 탭 컨텐츠 하이드
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // 타겟만 오픈
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+
+            // 글로벌 네비 버튼 포커스
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors text-slate-500 hover:text-slate-900";
+            });
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.className = "nav-btn px-3 py-2 rounded-lg text-sm font-bold bg-hackers-500 text-white shadow-md";
+            }
+
+            if (tabName === 'wrong-note') {
+                renderWrongNotes();
+            }
+        }
+
+        // 모듈별 완료 판정 헬퍼 함수
+        function isDayModuleComplete(tab, subDay) {
+            switch (tab) {
+                case 'vocab':
+                    return !!(state.userProgress.vocabDaysChecked[subDay] && (state.userProgress.quizHighScores[subDay] || 0) >= 80);
+                case 'reading':
+                    return !!state.userProgress.readingSolved[subDay];
+                case 'speaking':
+                    return !!state.userProgress.speakingCompleted?.[subDay];
+                case 'writing':
+                    // 라이팅 Task 모드 (35, 40, 45)
+                    if (['35','40','45'].includes(subDay)) {
+                        return !!state.userProgress.writingTasksCompleted?.[subDay];
+                    }
+                    // 클리닉/스크램블 모드: 모든 문장/아이템 완료 여부
+                    const clinical = DB.writing[subDay];
+                    if (Array.isArray(clinical)) {
+                        return clinical.length > 0 && clinical.every(it =>
+                            state.userProgress.writingSentencesSolved[`${subDay}-${it.id}`]
+                        );
+                    }
+                    return false;
+                default:
+                    return false;
+            }
+        }
+
+        // 대시보드 플래너 동적 렌더링
+        function renderPlannerRoadmap() {
+            const container = document.getElementById('dashboard-day-grid');
+            container.innerHTML = '';
+
+            const dayTypes = {
+                1: { title: "어휘 학습 (1)", tab: "vocab", subDay: "1" },
+                2: { title: "리딩 연습 (2)", tab: "reading", subDay: "2" },
+                3: { title: "어휘 학습 (3)", tab: "vocab", subDay: "3" },
+                4: { title: "스피킹 연습 (4)", tab: "speaking", subDay: "4" },
+                5: { title: "라이팅 클리닉 (5)", tab: "writing", subDay: "5" },
+                6: { title: "어휘 학습 (6)", tab: "vocab", subDay: "6" },
+                7: { title: "리딩 연습 (7)", tab: "reading", subDay: "7" },
+                8: { title: "어휘 학습 (8)", tab: "vocab", subDay: "8" },
+                9: { title: "스피킹 연습 (9)", tab: "speaking", subDay: "9" },
+                10: { title: "라이팅 클리닉 (10)", tab: "writing", subDay: "10" },
+                11: { title: "어휘 학습 (11)", tab: "vocab", subDay: "11" },
+                12: { title: "리딩 연습 (12)", tab: "reading", subDay: "12" },
+                13: { title: "어휘 학습 (13)", tab: "vocab", subDay: "13" },
+                14: { title: "스피킹 연습 (14)", tab: "speaking", subDay: "14" },
+                15: { title: "라이팅 클리닉 (15)", tab: "writing", subDay: "15" },
+                16: { title: "어휘 학습 (16)", tab: "vocab", subDay: "16" },
+                17: { title: "리딩 연습 (17)", tab: "reading", subDay: "17" },
+                18: { title: "어휘 학습 (18)", tab: "vocab", subDay: "18" },
+                19: { title: "스피킹 연습 (19)", tab: "speaking", subDay: "19" },
+                20: { title: "라이팅 종합 (20)", tab: "writing", subDay: "20" },
+                21: { title: "어휘 학습 (21)", tab: "vocab", subDay: "21" },
+                22: { title: "리딩 연습 (22)", tab: "reading", subDay: "22" },
+                23: { title: "어휘 학습 (23)", tab: "vocab", subDay: "23" },
+                24: { title: "스피킹 연습 (24)", tab: "speaking", subDay: "24" },
+                25: { title: "라이팅 종합 (25)", tab: "writing", subDay: "25" },
+                26: { title: "어휘 학습 (26)", tab: "vocab", subDay: "26" },
+                27: { title: "리딩 연습 (27)", tab: "reading", subDay: "27" },
+                28: { title: "어휘 학습 (28)", tab: "vocab", subDay: "28" },
+                29: { title: "스피킹 연습 (29)", tab: "speaking", subDay: "29" },
+                30: { title: "라이팅 연습 (30)", tab: "writing", subDay: "30" },
+                31: { title: "어휘 학습 (31)", tab: "vocab", subDay: "31" },
+                32: { title: "리딩 연습 (32)", tab: "reading", subDay: "32" },
+                33: { title: "어휘 학습 (33)", tab: "vocab", subDay: "33" },
+                34: { title: "스피킹 연습 (34)", tab: "speaking", subDay: "34" },
+                35: { title: "라이팅 연습 (35)", tab: "writing", subDay: "35" },
+                36: { title: "어휘 학습 (36)", tab: "vocab", subDay: "36" },
+                37: { title: "리딩 연습 (37)", tab: "reading", subDay: "37" },
+                38: { title: "어휘 학습 (38)", tab: "vocab", subDay: "38" },
+                39: { title: "스피킹 연습 (39)", tab: "speaking", subDay: "39" },
+                40: { title: "라이팅 연습 (40)", tab: "writing", subDay: "40" },
+                41: { title: "어휘 학습 (41)", tab: "vocab", subDay: "41" },
+                42: { title: "리딩 연습 (42)", tab: "reading", subDay: "42" },
+                43: { title: "어휘 학습 (43)", tab: "vocab", subDay: "43" },
+                44: { title: "스피킹 연습 (44)", tab: "speaking", subDay: "44" },
+                45: { title: "라이팅 연습 (45)", tab: "writing", subDay: "45" }
+            };
+            for(let day=1; day<=45; day++) {
+                const info = dayTypes[day];
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 border border-slate-200 hover:border-hackers-400 p-4 rounded-xl cursor-pointer transition-all hover:shadow text-center space-y-2 group";
+                
+                // 클릭 이벤트
+                card.onclick = () => {
+                    changeTab(info.tab);
+                    if (info.tab === "vocab") {
+                        const sel = document.getElementById('vocab-day-select');
+                        if (sel) sel.value = info.subDay;
+                        loadVocabDay();
+                    } else if (info.tab === "reading") {
+                        const sel = document.getElementById('reading-day-select');
+                        if (sel) sel.value = info.subDay;
+                        loadReadingDay();
+                    } else if (info.tab === "speaking") {
+                        const sel = document.getElementById('speaking-day-select');
+                        if (sel) sel.value = info.subDay;
+                        loadSpeakingDay();
+                    } else if (info.tab === "writing") {
+                        const sel = document.getElementById('writing-day-select');
+                        if (sel) sel.value = info.subDay;
+                        loadWritingDay();
+                    }
+                };
+
+                let statusIcon = '<i class="fa-regular fa-circle text-slate-300 text-lg"></i>';
+                
+                // 자가 달성률 체크
+                if (isDayModuleComplete(info.tab, info.subDay)) {
+                    statusIcon = '<i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>';
+                }
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="font-bold text-slate-400 group-hover:text-hackers-500 transition-colors">Day ${day}</span>
+                        ${statusIcon}
+                    </div>
+                    <div class="font-black text-sm text-slate-800 line-clamp-1">${info.title}</div>
+                    <div class="text-[10px] text-slate-400 group-hover:text-slate-500 font-medium">학습 바로 가기 &gt;</div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+
+        // ==============================================
+        // SECTION 2 LOGIC: VOCABULARY (보카 훈련소)
+        // ==============================================
+        const selectVocab = document.getElementById('vocab-day-select');
+        ["1", "3", "6", "8", "11", "13", "16", "18", "21", "23", "26", "28", "31", "33", "36", "38", "41", "43"].forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d;
+            opt.innerText = `Day ${d} 단어 마스터 세트`;
+            selectVocab.appendChild(opt);
+        });
+
+        // TTS 발음 서비스 코어 로직
+        function speakBase(text, langCode, callback) {
+            if (!('speechSynthesis' in window)) {
+                showToast("현재 브라우저는 발음 듣기(TTS) 기능을 지원하지 않습니다.", "error");
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = langCode;
+            // 문장은 살짝 빠르게, 단어는 정석 속도로
+            utterance.rate = (text.length > 30) ? 0.9 : 0.85; 
+
+            const voices = window.speechSynthesis.getVoices();
+            let matchedVoice = null;
+
+            if (langCode === 'en-US') {
+                matchedVoice = voices.find(v => v.lang.startsWith('en-US') || v.name.includes('Zira') || v.name.includes('Samantha') || v.name.includes('Google US English'));
+            } else if (langCode === 'en-GB') {
+                matchedVoice = voices.find(v => v.lang.startsWith('en-GB') || v.name.includes('Daniel') || v.name.includes('Google UK English Female'));
+            } else if (langCode === 'en-AU') {
+                matchedVoice = voices.find(v => v.lang.startsWith('en-AU') || v.name.includes('Karen') || v.name.includes('Google AU English'));
+            } else if (langCode === 'en-NZ') {
+                matchedVoice = voices.find(v => v.lang.startsWith('en-NZ')) || voices.find(v => v.lang.startsWith('en-AU') || v.name.includes('Karen'));
+            }
+
+            if (matchedVoice) utterance.voice = matchedVoice;
+
+            if (callback && state.autoPlayTimer) {
+                utterance.onend = () => {
+                    if (state.autoPlayTimer) {
+                        state.autoPlayTimer = setTimeout(callback, 800); // 0.8초 숨고르기 후 다음 동작
+                    }
+                };
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakWord(langCode, callback) {
+            const wordList = DB.vocab[state.vocabDay];
+            if (!wordList) return;
+            const current = wordList[state.flashCardIdx];
+            speakBase(current.word, langCode, callback);
+        }
+
+        function speakSynonyms(callback) {
+            const wordList = DB.vocab[state.vocabDay];
+            if (!wordList) return;
+            const current = wordList[state.flashCardIdx];
+            speakBase(`Synonyms are: ${current.synonyms}`, 'en-US', callback);
+        }
+
+        function speakExample(callback) {
+            const wordList = DB.vocab[state.vocabDay];
+            if (!wordList) return;
+            const current = wordList[state.flashCardIdx];
+            speakBase(current.example, 'en-US', callback);
+        }
+
+        function speakSpecificWord(wordText) {
+            speakBase(wordText, 'en-US');
+        }
+
+        // 브라우저 보이스 목록을 확보하기 위해 미리 이벤트 할당
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {};
+        }
+
+        function loadVocabDay() {
+            stopAutoPlay();
+            state.vocabDay = document.getElementById('vocab-day-select').value;
+            state.flashCardIdx = 0;
+            state.quizSubmitted = false;
+
+            // 플래시카드 렌더링
+            updateFlashCard();
+            // 단어 리스트 테이블 렌더링
+            renderVocabTable();
+            // 서브탭 초기화
+            switchVocabSubTab('study');
+
+            // 해당 Day 방문 완료 체크
+            state.userProgress.vocabDaysChecked[state.vocabDay] = true;
+            saveStateToLocal();
+            renderPlannerRoadmap();
+        }
+
+        function switchVocabSubTab(subTab) {
+            stopAutoPlay();
+            const btnStudy = document.getElementById('vocab-subtab-study');
+            const btnQuiz = document.getElementById('vocab-subtab-quiz');
+            const studyArea = document.getElementById('vocab-study-area');
+            const quizArea = document.getElementById('vocab-quiz-area');
+
+            if (subTab === 'study') {
+                btnStudy.className = "py-3 px-6 font-bold text-sm border-b-2 border-hackers-500 text-hackers-500 flex items-center gap-2";
+                btnQuiz.className = "py-3 px-6 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2";
+                studyArea.classList.remove('hidden');
+                quizArea.classList.add('hidden');
+            } else {
+                btnStudy.className = "py-3 px-6 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2";
+                btnQuiz.className = "py-3 px-6 font-bold text-sm border-b-2 border-hackers-500 text-hackers-500 flex items-center gap-2";
+                studyArea.classList.add('hidden');
+                quizArea.classList.remove('hidden');
+                startVocabQuiz();
+            }
+        }
+
+        // 플래시카드 내용 갱신
+        function updateFlashCard() {
+            const wordList = DB.vocab[state.vocabDay];
+            if (!wordList) return;
+            const current = wordList[state.flashCardIdx];
+
+            document.getElementById('flashcard-index').innerText = `DAY ${state.vocabDay} / 전체 20단어 중 ${state.flashCardIdx + 1}번째`;
+            document.getElementById('flashcard-word').innerText = current.word;
+            document.getElementById('flashcard-part').innerText = current.part;
+
+            // 뜻 박스는 한 턴 숨김
+            const meaningBox = document.getElementById('flashcard-meaning-box');
+            meaningBox.className = "mt-6 transition-all duration-300 opacity-0 transform translate-y-2 space-y-3.5";
+            document.getElementById('flashcard-synonyms').innerText = `동의어: ${current.synonyms}`;
+            document.getElementById('flashcard-meaning').innerText = `뜻: ${current.meaning}`;
+            document.getElementById('flashcard-example').innerText = current.example || 'Example context not loaded.';
+            document.getElementById('flashcard-example-ko').innerText = current.exampleKo || '';
+
+            // 북마크 상태 표시
+            const wordKey = `${state.vocabDay}-${current.word}`;
+            const starIcon = document.getElementById('flashcard-save-btn').querySelector('i');
+            if (state.savedWords[wordKey]) {
+                starIcon.className = "fa-solid fa-star text-amber-400";
+            } else {
+                starIcon.className = "fa-regular fa-star text-slate-400 hover:text-amber-400";
+            }
+        }
+
+        function revealMeaning() {
+            const meaningBox = document.getElementById('flashcard-meaning-box');
+            meaningBox.className = "mt-6 transition-all duration-300 opacity-100 transform translate-y-0 space-y-3.5";
+        }
+
+        function prevFlashCard() {
+            stopAutoPlay();
+            if (state.flashCardIdx > 0) {
+                state.flashCardIdx--;
+                updateFlashCard();
+            } else {
+                showToast("첫 번째 단어입니다.", "error");
+            }
+        }
+
+        function nextFlashCard() {
+            stopAutoPlay();
+            const wordList = DB.vocab[state.vocabDay];
+            if (state.flashCardIdx < wordList.length - 1) {
+                state.flashCardIdx++;
+                updateFlashCard();
+            } else {
+                showToast("마지막 단어입니다! 2단계 진단 테스트를 진행해 보세요.", "success");
+            }
+        }
+
+        // 자동 공부하기 (Streaming) 로직
+        function toggleAutoPlay() {
+            const btn = document.getElementById('autoplay-btn');
+
+            if (state.autoPlayTimer) {
+                stopAutoPlay();
+                showToast("자동 공부 모드를 종료합니다.", "info");
+            } else {
+                showToast("자동 공부 모드를 시작합니다. (발음 청취 후 10초 뒤 다음 단어)", "success");
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i> 자동 공부 중단';
+                btn.classList.replace('text-emerald-400', 'text-white');
+                btn.classList.replace('bg-emerald-600/20', 'bg-emerald-600');
+
+                autoPlayCycle();
+            }
+        }
+
+        function stopAutoPlay() {
+            if (state.autoPlayTimer) {
+                clearTimeout(state.autoPlayTimer);
+                state.autoPlayTimer = null;
+                window.speechSynthesis.cancel();
+
+                const btn = document.getElementById('autoplay-btn');
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> 자동 공부하기';
+                btn.classList.replace('text-white', 'text-emerald-400');
+                btn.classList.replace('bg-emerald-600', 'bg-emerald-600/20');
+            }
+        }
+
+        function autoPlayCycle() {
+            const wordList = DB.vocab[state.vocabDay];
+            if (!wordList) return;
+
+            // 1. 뜻 보기
+            revealMeaning();
+
+            const accents = ['en-US', 'en-GB', 'en-AU', 'en-NZ'];
+            let currentAccentIdx = 0;
+
+            // 타이머 변수를 활성 상태로 초기화하여 playNextAccent가 중단되지 않게 함
+            state.autoPlayTimer = "ACTIVE";
+
+            function playNextAccent() {
+                if (!state.autoPlayTimer) return;
+
+                if (currentAccentIdx < accents.length) {
+                    speakWord(accents[currentAccentIdx], playNextAccent);
+                    currentAccentIdx++;
+                } else {
+                    // 모든 악센트 완료 후 동의어 읽기
+                    speakSynonyms(() => {
+                        // 동의어 읽은 후 예문 읽기
+                        speakExample(() => {
+                            // 예문 읽기 후 10초 대기하여 충분한 학습 시간 제공
+                            if (state.autoPlayTimer) {
+                                state.autoPlayTimer = setTimeout(() => {
+                                    if (!state.autoPlayTimer) return;
+
+                                    if (state.flashCardIdx < wordList.length - 1) {
+                                        state.flashCardIdx++;
+                                        updateFlashCard();
+                                        autoPlayCycle();
+                                    } else {
+                                        stopAutoPlay();
+                                        showToast("오늘의 모든 단어 학습이 완료되었습니다!", "success");
+                                    }
+                                }, 10000); // 10초 대기
+                            }
+                        });
+                    });
+                }
+            }
+
+            // 첫 악센트 시작
+            playNextAccent();
+        }
+        function toggleSaveWord() {
+            const wordList = DB.vocab[state.vocabDay];
+            const current = wordList[state.flashCardIdx];
+            const wordKey = `${state.vocabDay}-${current.word}`;
+
+            state.savedWords[wordKey] = !state.savedWords[wordKey];
+            saveStateToLocal();
+            updateFlashCard();
+            renderVocabTable();
+            showToast(state.savedWords[wordKey] ? "복습 목록에 단어를 추가했습니다." : "복습 완료 처리했습니다.", "success");
+        }
+
+        // 특정 리스트 수동 토글용
+        function toggleSaveWordSpec(word, index) {
+            const wordKey = `${state.vocabDay}-${word}`;
+            state.savedWords[wordKey] = !state.savedWords[wordKey];
+            saveStateToLocal();
+            renderVocabTable();
+            
+            // 만약 현재 카드에 매칭되면 카드 상태도 교체
+            if (state.flashCardIdx === index) {
+                updateFlashCard();
+            }
+        }
+
+        // 보카 테이블 렌더러
+        function renderVocabTable() {
+            const tbody = document.getElementById('vocab-list-tbody');
+            tbody.innerHTML = '';
+            document.getElementById('vocab-table-title').innerText = `DAY ${state.vocabDay} 완벽 수록 어휘 일람`;
+            
+            const wordList = DB.vocab[state.vocabDay];
+            if(!wordList) return;
+
+            wordList.forEach((item, index) => {
+                const wordKey = `${state.vocabDay}-${item.word}`;
+                const isSaved = state.savedWords[wordKey];
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 transition-colors";
+                
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-center">
+                        <button onclick="toggleSaveWordSpec('${item.word}', ${index})" class="text-base">
+                            <i class="${isSaved ? 'fa-solid fa-star text-amber-400' : 'fa-regular fa-star text-slate-300 hover:text-amber-400'}"></i>
+                        </button>
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                        <button onclick="speakSpecificWord('${item.word}')" class="text-slate-400 hover:text-hackers-500 p-1">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </td>
+                    <td class="py-3 px-4 text-center font-mono text-slate-400 text-xs">${index + 1}</td>
+                    <td class="py-3 px-4 font-black text-slate-900 tracking-wide">${item.word}</td>
+                    <td class="py-3 px-4 text-slate-600 font-medium text-sm">${item.synonyms}</td>
+                    <td class="py-3 px-4 font-bold text-hackers-600">${item.meaning}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 키보드 방향키 바인딩
+        window.addEventListener('keydown', (e) => {
+            if (state.currentTab === 'vocab') {
+                // 입력 필드나 텍스트영역에 포커스가 있는 경우 단축키 작동 방지 (스페이스바 등)
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+                if (e.key === 'ArrowRight') nextFlashCard();
+                else if (e.key === 'ArrowLeft') prevFlashCard();
+                else if (e.key === ' ') {
+                    e.preventDefault();
+                    revealMeaning();
+                }
+            }
+        });
+
+        // 퀴즈 문제 생성 및 무작위화
+        function startVocabQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            document.getElementById('quiz-result-card').classList.add('hidden');
+            state.quizAnswers = {};
+            state.quizSubmitted = false;
+
+            const allWords = DB.vocab[state.vocabDay];
+            if (!allWords) return;
+
+            // 10문제 선정 (스펠링 퀴즈 5개 + 사지선다 동의어 매칭 5개)
+            const chosenIndices = [];
+            while(chosenIndices.length < 10) {
+                let rand = Math.floor(Math.random() * allWords.length);
+                if(!chosenIndices.includes(rand)) chosenIndices.push(rand);
+            }
+
+            chosenIndices.forEach((wordIdx, quizIdx) => {
+                const item = allWords[wordIdx];
+                const qBox = document.createElement('div');
+                qBox.className = "py-6 first:pt-0 last:pb-0 space-y-3";
+
+                if (quizIdx < 5) {
+                    // 스펠링 부분 구멍 뚫기형 (어휘 힌트 채우기)
+                    // 첫 글자와 마지막 글자는 보이게 처리
+                    const len = item.word.length;
+                    let scrambled = item.word[0];
+                    for(let i=1; i<len-1; i++) {
+                        scrambled += (item.word[i] === ' ' ? ' ' : '_ ');
+                    }
+                    scrambled += item.word[len-1];
+
+                    qBox.innerHTML = `
+                        <div class="flex items-center space-x-2 text-xs font-bold text-slate-400">
+                            <span class="bg-blue-50 text-blue-600 px-2.5 py-0.5 rounded">스펠링 퀴즈</span>
+                            <span>Question ${quizIdx + 1}</span>
+                        </div>
+                        <h5 class="text-sm font-extrabold text-slate-800">
+                            다음 동의어들과 매핑되는 단어는 무엇일까요? [ 힌트: <span class="text-base text-hackers-600 bg-hackers-50 px-2 py-1 rounded font-bold tracking-widest">${scrambled}</span> ]
+                        </h5>
+                        <p class="text-sm text-slate-500 leading-relaxed font-medium">동의어: ${item.synonyms} | 한글 뜻: ${item.meaning}</p>
+                        <input type="text" id="quiz-q-${quizIdx}" onchange="saveQuizAnswer(${quizIdx}, this.value)" placeholder="정답 단어 스펠링을 입력하세요" class="w-full sm:w-80 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold focus:ring-2 focus:ring-hackers-500 focus:outline-none">
+                        <div id="quiz-correct-ans-${quizIdx}" class="hidden text-xs font-bold text-slate-400 mt-1"></div>
+                    `;
+                } else {
+                    // 사지선다 동의어 찾기 퀴즈
+                    // 동의어 풀 생성 (오답 항목 3개 임의 추출)
+                    let distractors = [];
+                    while(distractors.length < 3) {
+                        let randWord = allWords[Math.floor(Math.random() * allWords.length)];
+                        if(randWord.word !== item.word && !distractors.includes(randWord.word)) {
+                            distractors.push(randWord.word);
+                        }
+                    }
+                    const options = [item.word, ...distractors].sort(() => Math.random() - 0.5);
+
+                    let optionsHtml = '';
+                    options.forEach((opt, oIdx) => {
+                        optionsHtml += `
+                            <label class="flex items-center space-x-3 bg-slate-50 border border-slate-200 p-3.5 rounded-xl cursor-pointer hover:border-hackers-200 transition-all">
+                                <input type="radio" name="quiz-radio-${quizIdx}" value="${opt}" onchange="saveQuizAnswer(${quizIdx}, '${opt}')" class="text-hackers-500 focus:ring-hackers-500">
+                                <span class="text-sm font-bold text-slate-700">${opt}</span>
+                            </label>
+                        `;
+                    });
+
+                    qBox.innerHTML = `
+                        <div class="flex items-center space-x-2 text-xs font-bold text-slate-400">
+                            <span class="bg-purple-50 text-purple-600 px-2.5 py-0.5 rounded">동의어 4지선다</span>
+                            <span>Question ${quizIdx + 1}</span>
+                        </div>
+                        <h5 class="text-sm font-extrabold text-slate-800">
+                            다음 뜻에 가장 적절히 부합하는 원본 단어는 무엇일까요?
+                        </h5>
+                        <p class="text-sm text-slate-600 bg-slate-50 p-2.5 rounded border border-slate-100 font-bold">${item.meaning} (동의어: ${item.synonyms})</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            ${optionsHtml}
+                        </div>
+                        <div id="quiz-correct-ans-${quizIdx}" class="hidden text-xs font-bold text-slate-400 mt-1"></div>
+                    `;
+                }
+                
+                // 정답 정보 바인딩
+                qBox.dataset.answer = item.word;
+                qBox.dataset.wordId = item.id;
+                qBox.dataset.meaning = item.meaning;
+                qBox.dataset.synonyms = item.synonyms;
+                qBox.dataset.example = item.example || '';
+                container.appendChild(qBox);
+            });
+            document.getElementById('quiz-progress-text').innerText = "10개 문항 출제 완료. 답안을 기입해 주세요.";
+        }
+
+        function saveQuizAnswer(qIdx, val) {
+            state.quizAnswers[qIdx] = val.trim().toLowerCase();
+        }
+
+        function gradeVocabQuiz() {
+            if (state.quizSubmitted) {
+                showToast("이미 채점이 완료되었습니다. 새로 시작하려면 '새로고침'을 누르세요.", "error");
+                return;
+            }
+
+            const container = document.getElementById('quiz-container');
+            const qBoxes = container.children;
+            let score = 0;
+
+            for(let i=0; i<10; i++) {
+                const qBox = qBoxes[i];
+                const realAnswer = qBox.dataset.answer.toLowerCase();
+                const userAnswer = state.quizAnswers[i] || "";
+
+                const correctBox = document.getElementById(`quiz-correct-ans-${i}`);
+                correctBox.classList.remove('hidden');
+
+                if (userAnswer === realAnswer) {
+                    score += 10;
+                    correctBox.innerHTML = `<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> 정답입니다!</span>`;
+                    removeWrongItem(`vocab-${state.vocabDay}-${qBox.dataset.wordId}`, true);
+                } else {
+                    correctBox.innerHTML = `<span class="text-rose-500"><i class="fa-solid fa-circle-xmark"></i> 오답 (입력값: ${userAnswer || "없음"})</span> <span class="text-slate-500 ml-2">정답: <strong class="font-mono">${qBox.dataset.answer}</strong></span>`;
+                    recordWrongItem({
+                        type: 'vocab',
+                        id: `${state.vocabDay}-${qBox.dataset.wordId}`,
+                        day: state.vocabDay,
+                        label: `Question ${i + 1}`,
+                        title: qBox.dataset.answer,
+                        userAnswer: userAnswer || '미입력',
+                        correctAnswer: qBox.dataset.answer,
+                        explanation: `뜻: ${qBox.dataset.meaning} / 동의어: ${qBox.dataset.synonyms}${qBox.dataset.example ? ` / 예문: ${qBox.dataset.example}` : ''}`
+                    });
+                }
+            }
+
+            // 점수 보관 및 디스플레이
+            state.quizSubmitted = true;
+            state.userProgress.quizHighScores[state.vocabDay] = Math.max(state.userProgress.quizHighScores[state.vocabDay] || 0, score);
+            saveStateToLocal();
+            renderPlannerRoadmap();
+
+            const resultCard = document.getElementById('quiz-result-card');
+            resultCard.classList.remove('hidden');
+            document.getElementById('quiz-score-display').innerText = `${score} / 100점`;
+            
+            const feedbackText = document.getElementById('quiz-feedback-text');
+            if (score >= 90) {
+                feedbackText.innerText = "대단합니다! 어휘력이 완벽한 수준에 도달했습니다. 실전 시험 준비가 탄탄합니다.";
+            } else if (score >= 70) {
+                feedbackText.innerText = "좋은 점수입니다! 오답 단어만 한 번 더 플래시 카드로 체크하고 재정비해 보세요.";
+            } else {
+                feedbackText.innerText = "조금 더 노력이 필요합니다. 북마크(별표)를 해 둔 취약 어휘 위주로 리스트를 다시 복습해 보세요.";
+            }
+
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+            showToast(`채점 완료: ${score}점을 획득했습니다!`, "success");
+        }
+
+
+        // ==============================================
+        // SECTION 3 LOGIC: READING (리딩 연습 문제)
+        // ==============================================
+        function loadReadingDay() {
+            state.readingDay = document.getElementById('reading-day-select').value;
+            const data = DB.reading[state.readingDay];
+            if (!data) return;
+
+            state.readingGraded = false;
+            state.readingAnswers = { q1: null, q2: null };
+
+            // 타이틀 교체
+            document.getElementById('passage-text').innerHTML = `
+                <h4 class="text-lg font-black text-slate-900 border-b border-slate-100 pb-2 flex items-center justify-between">
+                    <span>${data.title}</span>
+                    <span class="text-xs text-hackers-500">Day ${state.readingDay} Reading Assignment</span>
+                </h4>
+                <p class="mt-4 text-sm leading-relaxed text-slate-700">${data.passage}</p>
+            `;
+
+            document.getElementById('reading-translated-paragraph').innerText = data.translation;
+            document.getElementById('reading-vocab-explanations').innerHTML = data.vocabExplanations || '<div class="text-slate-400 font-medium">등록된 어휘 해설이 없습니다.</div>';
+            document.getElementById('q1-hint').innerText = data.q1.hint;
+            document.getElementById('q2-hint').innerText = data.q2.hint;
+
+            // 옵션 영역 리셋 및 랜더링
+            document.getElementById('q1-text').innerHTML = data.q1.text;
+            document.getElementById('q2-text').innerHTML = data.q2.text;
+
+            renderReadingOptions('q1', data.q1.options);
+            renderReadingOptions('q2', data.q2.options);
+
+            // 숨김 박스 리셋
+            document.getElementById('reading-translation-section').classList.add('hidden');
+            document.getElementById('reading-status-txt').innerText = "두 문항의 최적 정답안을 선별 후 아래의 제출 단추를 누르세요.";
+        }
+
+        function renderReadingOptions(qKey, options) {
+            const container = document.getElementById(`${qKey}-options`);
+            container.innerHTML = '';
+            
+            options.forEach(opt => {
+                const label = document.createElement('label');
+                label.className = "flex items-start space-x-3 bg-slate-50 hover:bg-slate-100/50 border border-slate-200 p-3.5 rounded-xl cursor-pointer transition-all";
+                label.innerHTML = `
+                    <input type="radio" name="reading-${qKey}" value="${opt.key}" onchange="selectReadingOption('${qKey}', '${opt.key}')" class="mt-0.5 text-hackers-500 focus:ring-hackers-500">
+                    <span class="text-sm text-slate-700 leading-snug"><strong>(${opt.key})</strong> ${opt.text}</span>
+                `;
+                container.appendChild(label);
+            });
+        }
+
+        function selectReadingOption(qKey, optionKey) {
+            state.readingAnswers[qKey] = optionKey;
+        }
+
+        function toggleTranslation() {
+            const section = document.getElementById('reading-translation-section');
+            section.classList.toggle('hidden');
+            if(!section.classList.contains('hidden')) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function adjustFontSize(elementId, action) {
+            const el = document.getElementById(elementId);
+            let currentSize = parseInt(el.style.fontSize) || 15;
+            if (action === 'inc' && currentSize < 24) currentSize += 2;
+            else if (action === 'dec' && currentSize > 12) currentSize -= 2;
+            el.style.fontSize = `${currentSize}px`;
+        }
+
+        function checkReadingAnswers() {
+            const data = DB.reading[state.readingDay];
+            if (!state.readingAnswers.q1 || !state.readingAnswers.q2) {
+                showToast("모든 문제의 정답을 선택하셔야 제출할 수 있습니다.", "error");
+                return;
+            }
+
+            state.readingGraded = true;
+            const isQ1Correct = state.readingAnswers.q1 === data.q1.correct;
+            const isQ2Correct = state.readingAnswers.q2 === data.q2.correct;
+            const readingResults = [
+                { key: 'q1', data: data.q1, correct: isQ1Correct },
+                { key: 'q2', data: data.q2, correct: isQ2Correct }
+            ];
+
+            readingResults.forEach((result, idx) => {
+                const userKey = state.readingAnswers[result.key];
+                const userOption = result.data.options.find(opt => opt.key === userKey);
+                const correctOption = result.data.options.find(opt => opt.key === result.data.correct);
+                const wrongKey = `reading-${state.readingDay}-${result.key}`;
+
+                if (result.correct) {
+                    removeWrongItem(wrongKey, true);
+                } else {
+                    recordWrongItem({
+                        type: 'reading',
+                        id: `${state.readingDay}-${result.key}`,
+                        day: state.readingDay,
+                        label: `Q${idx + 1}`,
+                        title: result.data.text.replace(/<[^>]*>/g, ''),
+                        userAnswer: userOption ? `(${userOption.key}) ${userOption.text}` : '미선택',
+                        correctAnswer: correctOption ? `(${correctOption.key}) ${correctOption.text}` : result.data.correct,
+                        explanation: result.data.hint
+                    });
+                }
+            });
+
+            // 시각적 피드백 제공 (정답/오답 클래스 색칠)
+            highlightReadingOptions('q1', data.q1.correct, state.readingAnswers.q1);
+            highlightReadingOptions('q2', data.q2.correct, state.readingAnswers.q2);
+
+            let resultMsg = "";
+            if (isQ1Correct && isQ2Correct) {
+                resultMsg = "🎉 만점입니다! 2/2 문항을 모두 맞추셨습니다.";
+                state.userProgress.readingSolved[state.readingDay] = true;
+            } else {
+                resultMsg = `⚠️ 정답 공개: [Q1] ${data.q1.correct} | [Q2] ${data.q2.correct} (채점 결과: ${isQ1Correct ? 1 : 0}개 정답)`;
+                // 부분 점수 반영
+                if (isQ1Correct || isQ2Correct) {
+                    state.userProgress.readingSolved[state.readingDay] = true;
+                }
+            }
+
+            document.getElementById('reading-status-txt').innerText = resultMsg;
+            showToast(resultMsg, isQ1Correct && isQ2Correct ? 'success' : 'error');
+
+            // 자가 번역/피드백 분석 영역 노출 유도
+            document.getElementById('reading-translation-section').classList.remove('hidden');
+            saveStateToLocal();
+            renderPlannerRoadmap();
+        }
+
+        function highlightReadingOptions(qKey, correctKey, userKey) {
+            const container = document.getElementById(`${qKey}-options`);
+            const labels = container.getElementsByTagName('label');
+            
+            for(let i=0; i<labels.length; i++) {
+                const label = labels[i];
+                const input = label.querySelector('input');
+                const val = input.value;
+                
+                if (val === correctKey) {
+                    label.className = "flex items-start space-x-3 bg-emerald-50 border-2 border-emerald-500 p-3.5 rounded-xl cursor-not-allowed transition-all text-emerald-900";
+                    label.innerHTML += `<span class="ml-auto text-emerald-600 font-bold text-xs"><i class="fa-solid fa-check"></i> 정답 단서</span>`;
+                } else if (val === userKey) {
+                    label.className = "flex items-start space-x-3 bg-rose-50 border-2 border-rose-400 p-3.5 rounded-xl cursor-not-allowed transition-all text-rose-900";
+                    label.innerHTML += `<span class="ml-auto text-rose-500 font-bold text-xs"><i class="fa-solid fa-times"></i> 나의 오답</span>`;
+                } else {
+                    label.className = "flex items-start space-x-3 bg-slate-50 border border-slate-200 p-3.5 rounded-xl cursor-not-allowed opacity-60 transition-all text-slate-400";
+                }
+                input.disabled = true;
+            }
+        }
+
+
+        // ==============================================
+        // SECTION 4 LOGIC: SPEAKING (스피킹 면접 훈련)
+        // ==============================================
+        let speakingTimerInterval = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let audioBlob = null;
+
+        function loadSpeakingDay() {
+            state.speakingDay = document.getElementById('speaking-day-select').value;
+            const data = DB.speaking[state.speakingDay];
+            if(!data) return;
+
+            document.getElementById('speaking-day-indicator').innerText = `${data.day} Topic`;
+            document.getElementById('speaking-english-prompt').innerText = data.prompt;
+            document.getElementById('speaking-korean-prompt').innerText = data.translation;
+            document.getElementById('speaking-outline-container').innerHTML = data.outline;
+
+            // 임시저장해 둔 유저 스크립트 불러오기
+            const draftKey = `speak-${state.speakingDay}`;
+            document.getElementById('speaking-user-text').value = state.writingUserDrafts[draftKey] || '';
+            
+            document.getElementById('speaking-feedback-area').classList.add('hidden');
+            document.getElementById('speaking-feedback-area').innerHTML = '';
+
+            stopTimer();
+            document.getElementById('timer-progress-bar').style.width = '0%';
+            document.getElementById('timer-seconds').innerText = '0s';
+            document.getElementById('speaking-timer-status').innerText = '대기 중';
+
+            // 녹음 정보 초기화
+            audioBlob = null;
+            renderAudioPlayer();
+        }
+
+        function saveSpeakingScript() {
+            const draftKey = `speak-${state.speakingDay}`;
+            const text = document.getElementById('speaking-user-text').value;
+            state.writingUserDrafts[draftKey] = text;
+            saveStateToLocal();
+            showToast(`Day ${state.speakingDay} 스피킹 스크립트 드래프트가 보관되었습니다.`, "success");
+        }
+
+        function renderAudioPlayer() {
+            const container = document.getElementById('speaking-audio-player-container');
+            const player = document.getElementById('speaking-audio-player');
+            if (audioBlob) {
+                const url = URL.createObjectURL(audioBlob);
+                player.src = url;
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+                player.src = '';
+            }
+        }
+
+        async function getSpeakingFeedback() {
+            // 녹음된 오디오가 있는 경우 발음 정밀 첨삭 요청
+            if (audioBlob) {
+                // 최소 오디오 파일 크기 검증 (3KB 미만인 경우 실제 녹음 데이터가 없다고 판단)
+                if (audioBlob.size < 3000) {
+                    showToast("감지된 음성 데이터가 너무 작습니다. 마이크를 대고 소리를 내어 다시 녹음해 주세요.", "error");
+                    return;
+                }
+
+                const feedbackArea = document.getElementById('speaking-feedback-area');
+                feedbackArea.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-6 text-indigo-600 space-y-2">
+                        <i class="fa-solid fa-spinner animate-spin text-3xl"></i>
+                        <span class="font-extrabold text-sm text-indigo-800">AI가 발음을 정밀 분석 중입니다...</span>
+                        <span class="text-xxs text-indigo-400">약 5~10초 소요될 수 있습니다.</span>
+                    </div>
+                `;
+                feedbackArea.classList.remove('hidden');
+                feedbackArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                try {
+                    const base64Data = await blobToBase64(audioBlob);
+                    const referenceText = DB.speaking[state.speakingDay].modelAnswer;
+
+                    // Netlify Serverless Function 호출
+                    const response = await fetch('/api/gemini-proxy', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            audioBase64: base64Data,
+                            mimeType: audioBlob.type || 'audio/webm',
+                            referenceText: referenceText
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData.error || `서버 에러 (${response.status})`);
+                    }
+
+                    const data = await response.json();
+                    
+                    // 완료 표시 및 저장
+                    state.userProgress.speakingCompleted[state.speakingDay] = true;
+                    saveStateToLocal();
+                    
+                    renderSpeakingAIFeedback(data);
+
+                } catch (error) {
+                    console.error("AI feedback error:", error);
+                    showToast(`AI 분석 실패: ${error.message}`, "error");
+                    feedbackArea.innerHTML = `
+                        <div class="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs space-y-2">
+                            <span class="font-black block"><i class="fa-solid fa-triangle-exclamation mr-1"></i> AI 분석 오류 발생</span>
+                            <p class="text-slate-600 leading-normal">${error.message}</p>
+                            <p class="text-xxs text-slate-400 pt-1 border-t border-rose-100">※ 로컬 환경에서 테스트할 경우 Netlify Dev 서버가 구동 중이어야 하며, Netlify 사이트에 GEMINI_API_KEY 환경변수가 설정되어 있어야 합니다.</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            // 녹음이 없고 스크립트 텍스트만 있는 경우 기존 시뮬레이션 첨삭으로 처리
+            const text = document.getElementById('speaking-user-text').value.trim();
+            if (!text) {
+                showToast("먼저 답변을 녹음하시거나 텍스트 스크립트를 작성해 주세요.", "error");
+                return;
+            }
+            getSimulatedTextFeedback(text);
+        }
+
+        function renderSpeakingAIFeedback(data) {
+            const feedbackArea = document.getElementById('speaking-feedback-area');
+            const model = DB.speaking[state.speakingDay].modelAnswer;
+
+            // 오답 단어 뱃지 리스트 구성
+            let wordsHTML = '';
+            if (data.mispronouncedWords && data.mispronouncedWords.length > 0) {
+                wordsHTML = data.mispronouncedWords.map(word => 
+                    `<span class="inline-flex items-center bg-rose-50 border border-rose-200 text-rose-600 px-2.5 py-0.5 rounded-lg text-xxs font-bold mr-1.5 mb-1.5">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i>${word}
+                     </span>`
+                ).join('');
+            } else {
+                wordsHTML = `<span class="inline-flex items-center bg-emerald-50 border border-emerald-200 text-emerald-600 px-2.5 py-0.5 rounded-lg text-xxs font-bold">
+                                <i class="fa-solid fa-circle-check mr-1"></i>발음이 우수하여 특별한 오류가 발견되지 않았습니다.
+                             </span>`;
+            }
+
+            // 상세 피드백 개행 변환
+            const formattedComment = data.detailedFeedback
+                ? data.detailedFeedback.replace(/\n/g, '<br>')
+                : '피드백 코멘트가 없습니다.';
+
+            let feedbackHTML = `
+                <div class="flex items-center justify-between mb-3 border-b border-indigo-100 pb-2">
+                    <span class="font-black text-indigo-900 text-xs sm:text-sm"><i class="fa-solid fa-robot mr-1.5 animate-bounce"></i> AI 발음 및 스피킹 정밀 리포트</span>
+                    <button onclick="document.getElementById('speaking-feedback-area').classList.add('hidden')" class="text-indigo-400 hover:text-indigo-600"><i class="fa-solid fa-xmark text-sm"></i></button>
+                </div>
+                <div class="space-y-4">
+                    <!-- 점수 대시보드 -->
+                    <div class="grid grid-cols-2 gap-3 bg-white p-3 rounded-2xl border border-indigo-100">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-extrabold text-slate-700 text-xxs">🎙️ 발음 정확도</span>
+                                <span class="font-mono text-xs font-black text-emerald-600">${data.pronunciationScore}점</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full rounded-full transition-all duration-1000" style="width: ${data.pronunciationScore}%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-extrabold text-slate-700 text-xxs">⚡ 유창성 & 전달력</span>
+                                <span class="font-mono text-xs font-black text-indigo-600">${data.fluencyScore}점</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div class="bg-gradient-to-r from-indigo-400 to-purple-500 h-full rounded-full transition-all duration-1000" style="width: ${data.fluencyScore}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 오답 단어 피드백 -->
+                    <div>
+                        <p class="font-extrabold text-slate-700 mb-1 text-xxs">■ 교정이 필요한 주요 단어 (Mispronounced Words):</p>
+                        <div class="flex flex-wrap p-2.5 bg-white rounded-2xl border border-indigo-50 min-h-[36px]">
+                            ${wordsHTML}
+                        </div>
+                    </div>
+
+                    <!-- 모델 답안 매칭 -->
+                    <div>
+                        <p class="font-extrabold text-slate-700 mb-1 text-xxs">■ 권장 모범 답안 (Model Answer Reference):</p>
+                        <p class="bg-white p-3 rounded-2xl border border-indigo-50 italic text-slate-600 leading-relaxed text-xxs font-mono">${model}</p>
+                    </div>
+
+                    <!-- 상세 튜터 첨삭 -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-indigo-100 shadow-inner">
+                        <p class="font-extrabold text-indigo-900 mb-2 text-xxs"><i class="fa-solid fa-message-captions mr-1"></i> AI 원어민 튜터의 스피킹 클리닉</p>
+                        <div class="text-slate-600 leading-relaxed text-xxs space-y-1">
+                            ${formattedComment}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            feedbackArea.innerHTML = feedbackHTML;
+            feedbackArea.classList.remove('hidden');
+            feedbackArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function getSimulatedTextFeedback(text) {
+            const feedbackArea = document.getElementById('speaking-feedback-area');
+            const model = DB.speaking[state.speakingDay].modelAnswer;
+            
+            let feedbackHTML = `
+                <div class="flex items-center justify-between mb-2 pb-2 border-b border-indigo-100">
+                    <span class="font-black text-indigo-850 text-xs sm:text-sm"><i class="fa-solid fa-robot mr-1"></i> AI 텍스트 첨삭 리포트 (Simulated)</span>
+                    <button onclick="document.getElementById('speaking-feedback-area').classList.add('hidden')" class="text-indigo-400 hover:text-indigo-600"><i class="fa-solid fa-xmark text-sm"></i></button>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <p class="font-bold text-slate-700 mb-1 text-xxs">■ 권장 모범 답안 (Model Answer):</p>
+                        <p class="bg-white p-2.5 rounded-xl border border-indigo-100 italic text-slate-600 leading-relaxed text-xxs">${model}</p>
+                    </div>
+                    <div class="bg-white p-2.5 rounded-xl border border-indigo-100">
+                        <p class="font-bold text-slate-700 mb-1 text-xxs">■ 학습 포인트 및 피드백:</p>
+                        <ul class="list-disc list-inside space-y-1 text-slate-600 text-xxs">
+                            <li>작성하신 답변의 길이는 약 <strong>${text.split(/\s+/).length}단어</strong>입니다. 실제 시험(45초)에서는 약 80~100단어 정도를 목표로 하세요.</li>
+                            ${text.split(/\s+/).length < 40 ? '<li class="text-rose-500 font-bold">내용이 다소 짧습니다. "For example," 이나 "Furthermore," 등의 연결어를 사용하여 구체적인 근거를 1~2문장 더 보강해 보세요.</li>' : '<li>내용의 분량이 적절합니다. 이제 발음과 억양, 유창성에 신경 써서 실전처럼 말하는 연습을 반복해 보세요.</li>'}
+                            <li>모범 답안에서 활용 가능한 핵심 표현: 
+                                <span class="bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-md font-bold">significant</span>, 
+                                <span class="bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-md font-bold">prioritize</span>, 
+                                <span class="bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-md font-bold">economical</span> 등
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            feedbackArea.innerHTML = feedbackHTML;
+            feedbackArea.classList.remove('hidden');
+            feedbackArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 타이머 및 녹음 기능
+        function startPrepTimer() {
+            stopTimer();
+            let total = 15;
+            let cur = 0;
+            document.getElementById('speaking-timer-status').innerText = '준비 시간 (15초)';
+            
+            speakingTimerInterval = setInterval(() => {
+                cur++;
+                const pct = (cur / total) * 100;
+                document.getElementById('timer-progress-bar').style.width = `${pct}%`;
+                document.getElementById('timer-seconds').innerText = `${total - cur}s`;
+
+                if(cur >= total) {
+                    stopTimer();
+                    showToast("준비 시간이 만료되었습니다! 이제 '답변 녹음 시작'을 눌러 말해 보세요.", "success");
+                    document.getElementById('speaking-timer-status').innerText = '준비 완료!';
+                }
+            }, 1000);
+        }
+
+        async function startResponseTimer() {
+            stopTimer();
+            audioChunks = [];
+            audioBlob = null;
+            renderAudioPlayer();
+
+            try {
+                // 마이크 권한 획득 및 미디어 스트림 열기
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                // 브라우저별 호환성 높은 오디오 마임타입 선택
+                let options = { mimeType: 'audio/webm' };
+                if (!MediaRecorder.isTypeSupported('audio/webm')) {
+                    options = { mimeType: 'audio/mp4' };
+                    if (!MediaRecorder.isTypeSupported('audio/mp4')) {
+                        options = { mimeType: '' }; // 브라우저 자동 선택
+                    }
+                }
+
+                const recorderInstance = new MediaRecorder(stream, options);
+                mediaRecorder = recorderInstance;
+                
+                recorderInstance.ondataavailable = event => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                recorderInstance.onstop = () => {
+                    // mediaRecorder가 null로 바뀌더라도 안전하게 로컬 변수 recorderInstance 참조
+                    audioBlob = new Blob(audioChunks, { type: recorderInstance.mimeType || 'audio/webm' });
+                    // 마이크 하드웨어 트랙 명시적으로 닫기
+                    stream.getTracks().forEach(track => track.stop());
+                    
+                    showToast("답변 녹음이 완료되었습니다. AI 첨삭을 받아보세요!", "success");
+                    document.getElementById('speaking-timer-status').innerText = '녹음 완료!';
+                    renderAudioPlayer();
+                };
+
+                recorderInstance.start();
+
+                let total = 45;
+                let cur = 0;
+                document.getElementById('speaking-timer-status').innerText = '실시간 녹음 중... 🎙️';
+                document.getElementById('timer-progress-bar').style.backgroundColor = '#ec4899'; // 녹음중임을 알려주는 핑크 컬러
+
+                speakingTimerInterval = setInterval(() => {
+                    cur++;
+                    const pct = (cur / total) * 100;
+                    document.getElementById('timer-progress-bar').style.width = `${pct}%`;
+                    document.getElementById('timer-seconds').innerText = `${total - cur}s`;
+
+                    if(cur >= total) {
+                        stopTimer();
+                    }
+                }, 1000);
+
+            } catch (err) {
+                showToast("마이크 접근에 실패했습니다. 장치 상태나 브라우저 권한 설정을 확인하세요.", "error");
+                console.error("Audio recording error:", err);
+                document.getElementById('speaking-timer-status').innerText = '녹음 준비 실패';
+            }
+        }
+
+        function stopTimer() {
+            if(speakingTimerInterval) {
+                clearInterval(speakingTimerInterval);
+                speakingTimerInterval = null;
+            }
+            if (mediaRecorder && mediaRecorder.state !== "inactive") {
+                mediaRecorder.stop();
+                mediaRecorder = null;
+            }
+            document.getElementById('timer-progress-bar').style.backgroundColor = '#d92323';
+        }
+
+
+        // ==============================================
+        // SECTION 5 LOGIC: WRITING (라이팅 실수 클리닉)
+        // ==============================================
+        function loadWritingDay() {
+            state.writingDay = document.getElementById('writing-day-select').value;
+            
+            const stdPane = document.getElementById('writing-standard-pane');
+            const scrPane = document.getElementById('writing-scrambled-pane');
+            const tskPane = document.getElementById('writing-task-pane');
+
+            if (state.writingDay === '20' || state.writingDay === '25' || state.writingDay === '30' || state.writingDay === '40_scramble' || state.writingDay === '45_scramble') {
+                stdPane.classList.add('hidden');
+                scrPane.classList.remove('hidden');
+                tskPane.classList.add('hidden');
+                state.scrambleIdx = 0;
+                startScrambleGame();
+            } else if (state.writingDay === '35' || state.writingDay === '40' || state.writingDay === '45') {
+                stdPane.classList.add('hidden');
+                scrPane.classList.add('hidden');
+                tskPane.classList.remove('hidden');
+                renderWritingTask();
+            } else {
+                stdPane.classList.remove('hidden');
+                scrPane.classList.add('hidden');
+                tskPane.classList.add('hidden');
+                renderWritingSentences();
+            }
+            updateWritingProgress();
+        }
+
+        function renderWritingTask() {
+            const data = DB.writing[state.writingDay];
+            if (!data) return;
+            document.getElementById('writing-task-title').innerText = `${data.day}: ${data.topic}`;
+            document.getElementById('writing-task-prompt').innerText = data.prompt;
+            document.getElementById('writing-task-translation').innerText = data.translation;
+            document.getElementById('writing-task-outline').innerHTML = data.outline;
+            document.getElementById('writing-task-model-answer').innerText = data.modelAnswer;
+            
+            const draftKey = `writing-task-${state.writingDay}`;
+            document.getElementById('writing-task-input').value = state.writingUserDrafts[draftKey] || '';
+            updateWritingCharCount();
+
+            document.getElementById('writing-task-feedback-area').classList.add('hidden');
+            document.getElementById('writing-task-model-answer').classList.add('hidden');
+        }
+
+        function updateWritingCharCount() {
+            const val = document.getElementById('writing-task-input').value;
+            const charCountEl = document.getElementById('writing-task-char-count');
+            if (charCountEl) charCountEl.innerText = `${val.length} characters`;
+            
+            const draftKey = `writing-task-${state.writingDay}`;
+            state.writingUserDrafts[draftKey] = val;
+            
+            // 50자 이상 작성 시 학습 완료로 간주
+            if (val.trim().length > 50) {
+                state.userProgress.writingSentencesSolved[draftKey] = true;
+            } else {
+                state.userProgress.writingSentencesSolved[draftKey] = false;
+            }
+            
+            saveStateToLocal();
+            updateGlobalProgressBar();
+        }
+
+        function toggleWritingModelAnswer() {
+            const el = document.getElementById('writing-task-model-answer');
+            el.classList.toggle('hidden');
+        }
+
+        async function getWritingTaskFeedback() {
+            const userText = document.getElementById('writing-task-input').value;
+            if (!userText.trim()) {
+                showToast("작성된 내용이 없습니다. 먼저 에세이를 작성해 주세요.", "error");
+                return;
+            }
+
+            const feedbackArea = document.getElementById('writing-task-feedback-area');
+            const feedbackContent = document.getElementById('writing-task-feedback-content');
+            
+            feedbackArea.classList.remove('hidden');
+            feedbackContent.innerHTML = `
+                <div class="flex items-center gap-3 text-hackers-600 font-bold animate-pulse">
+                    <i class="fa-solid fa-spinner fa-spin"></i> AI가 에세이를 정밀 분석 중입니다...
+                </div>
+            `;
+            feedbackArea.scrollIntoView({ behavior: 'smooth' });
+
+            const currentTask = DB.writing[state.writingDay];
+            if (!currentTask || !currentTask.prompt) {
+                showToast("라이팅 과제 데이터를 불러오지 못했습니다.", "error");
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/gemini-writing', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        taskPrompt: currentTask.prompt,
+                        userText,
+                        modelAnswer: currentTask.modelAnswer || null
+                    })
+                });
+
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(data.error || `AI 피드백 통신 실패 (${response.status})`);
+                }
+                if (!data.feedback) {
+                    throw new Error("AI 피드백 응답이 비어 있습니다.");
+                }
+
+                const formattedText = data.feedback
+                    .replace(/\n/g, '<br>')
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                
+                // 완료 표시 및 저장
+                state.userProgress.writingTasksCompleted[state.writingDay] = true;
+                saveStateToLocal();
+                
+                feedbackContent.innerHTML = formattedText;
+                showToast("AI 첨삭이 완료되었습니다!", "success");
+            } catch (err) {
+                console.error(err);
+                feedbackContent.innerHTML = `
+                    <div class="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs space-y-2">
+                        <span class="font-black block"><i class="fa-solid fa-triangle-exclamation mr-1"></i> AI 첨삭 오류</span>
+                        <p class="text-slate-600 leading-normal">${escapeHtml(err.message)}</p>
+                        <p class="text-xxs text-slate-400 pt-1 border-t border-rose-100">※ 로컬 테스트 시 <code>netlify dev</code> 실행 및 <code>GEMINI_API_KEY</code> 환경 변수 설정을 확인해 주세요.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderWritingSentences() {
+            const container = document.getElementById('writing-sentences-container');
+            container.innerHTML = '';
+            
+            const sentences = DB.writing[state.writingDay];
+            if (!sentences) return;
+
+            sentences.forEach((item, idx) => {
+                const sBox = document.createElement('div');
+                sBox.className = "py-6 first:pt-0 space-y-4";
+                
+                const draftKey = `${state.writingDay}-${item.id}`;
+                const userVal = state.writingUserDrafts[draftKey] || '';
+                const isSolved = state.userProgress.writingSentencesSolved[draftKey];
+
+                let gradeHtml = '';
+                if (userVal.trim()) {
+                    const normalizedUser = userVal.trim().toLowerCase();
+                    const normalizedCorrect = item.correct.trim().toLowerCase();
+                    if (normalizedUser === normalizedCorrect || normalizedUser === normalizedCorrect.replace(/[.!?]$/, '')) {
+                        gradeHtml = '<i class="fa-solid fa-check text-emerald-500"></i> 정답';
+                    }
+                }
+
+                sBox.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-400">Sentence #${item.id}</span>
+                            <span id="writing-grade-${item.id}" class="text-xs font-bold ${gradeHtml ? 'text-emerald-500' : ''}">${gradeHtml}</span>
+                        </div>
+                        ${isSolved ? '<span class="text-xs text-emerald-500 font-bold"><i class="fa-solid fa-check-circle"></i> 학습 완료</span>' : ''}
+                    </div>
+                    <div class="bg-slate-50 border-l-4 border-hackers-500 p-4 rounded-r-xl">
+                        <p class="text-sm font-bold text-slate-700 leading-relaxed italic">"${item.wrong}"</p>
+                        <p class="text-sm text-slate-500 font-medium mt-1.5">해석: ${item.korean}</p>
+                    </div>
+                    <div class="space-y-2">
+                        <textarea id="writing-input-${item.id}" onchange="saveWritingDraft('${state.writingDay}', ${item.id}, this.value)" 
+                            placeholder="올바른 문장으로 고쳐 써 보세요..." 
+                            class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-hackers-500 focus:outline-none resize-none">${userVal}</textarea>
+                    </div>
+                    <div id="writing-answer-${item.id}" class="hidden bg-emerald-50 border border-emerald-100 p-4 rounded-xl space-y-2">
+                        <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+                            <i class="fa-solid fa-circle-check"></i> 정답 가이드
+                        </div>
+                        <p class="text-sm text-emerald-900 font-bold font-mono">${item.correct}</p>
+                        <p class="text-xs text-emerald-700 leading-relaxed">${item.desc}</p>
+                    </div>
+                    <button onclick="revealWritingAnswer(${item.id})" class="text-xs font-bold text-slate-400 hover:text-hackers-500 transition-colors">
+                        <i class="fa-solid fa-lightbulb mr-1"></i> 정답 및 교정 팁 보기
+                    </button>
+                `;
+                container.appendChild(sBox);
+            });
+        }
+
+        function saveWritingDraft(day, id, val) {
+            const key = `${day}-${id}`;
+            state.writingUserDrafts[key] = val;
+            if (val.trim().length > 5) {
+                state.userProgress.writingSentencesSolved[key] = true;
+            }
+            saveStateToLocal();
+            updateWritingProgress();
+            renderPlannerRoadmap();
+        }
+
+        function revealWritingAnswer(id) {
+            const ansBox = document.getElementById(`writing-answer-${id}`);
+            if (ansBox) ansBox.classList.toggle('hidden');
+        }
+
+        function revealAllWritingAnswers() {
+            const sentences = DB.writing[state.writingDay];
+            sentences.forEach(item => {
+                const ansBox = document.getElementById(`writing-answer-${item.id}`);
+                if (ansBox) ansBox.classList.remove('hidden');
+            });
+            showToast("모든 문항의 정답 가이드가 활성화되었습니다.", "success");
+        }
+
+        function gradeWritingClinic() {
+            const sentences = DB.writing[state.writingDay];
+            if (!sentences) return;
+
+            let correctCount = 0;
+            sentences.forEach(item => {
+                const userInput = (state.writingUserDrafts[`${state.writingDay}-${item.id}`] || '').trim().toLowerCase();
+                const correctAnswer = item.correct.trim().toLowerCase();
+                
+                // 단순 비교 (온점/물음표 등 제외하고 비교하는 정규식 처리 가능하나 일단 기본)
+                const isCorrect = userInput === correctAnswer || userInput === correctAnswer.replace(/[.!?]$/, '');
+                
+                const gradeEl = document.getElementById(`writing-grade-${item.id}`);
+                if (gradeEl) {
+                    if (isCorrect) {
+                        gradeEl.innerHTML = '<i class="fa-solid fa-check text-emerald-500"></i> 정답';
+                        gradeEl.className = "text-xs font-bold text-emerald-500";
+                        correctCount++;
+                        state.userProgress.writingSentencesSolved[`${state.writingDay}-${item.id}`] = true;
+                        removeWrongItem(`writing-${state.writingDay}-${item.id}`, true);
+                    } else {
+                        gradeEl.innerHTML = '<i class="fa-solid fa-xmark text-rose-500"></i> 오답';
+                        gradeEl.className = "text-xs font-bold text-rose-500";
+                        recordWrongItem({
+                            type: 'writing',
+                            id: `${state.writingDay}-${item.id}`,
+                            day: state.writingDay,
+                            label: `Sentence #${item.id}`,
+                            title: item.wrong || item.context || `Sentence #${item.id}`,
+                            userAnswer: state.writingUserDrafts[`${state.writingDay}-${item.id}`] || '미입력',
+                            correctAnswer: item.correct,
+                            explanation: item.desc || item.korean || ''
+                        });
+                    }
+                }
+            });
+
+            saveStateToLocal();
+            updateWritingProgress();
+            renderPlannerRoadmap();
+            
+            const scoreMsg = `결과: ${sentences.length}개 중 ${correctCount}개를 맞추셨습니다!`;
+            showToast(scoreMsg, correctCount === sentences.length ? 'success' : 'info');
+        }
+
+        function updateWritingProgress() {
+            const data = DB.writing[state.writingDay];
+            if (!data) return;
+
+            let solvedCount = 0;
+            let totalCount = 0;
+
+            if (Array.isArray(data)) {
+                // Clinical or Scramble Mode
+                totalCount = data.length;
+                data.forEach(item => {
+                    if (state.userProgress.writingSentencesSolved[`${state.writingDay}-${item.id}`]) {
+                        solvedCount++;
+                    }
+                });
+            } else {
+                // Task Mode (Object)
+                totalCount = 1;
+                if (state.userProgress.writingSentencesSolved[`writing-task-${state.writingDay}`]) {
+                    solvedCount = 1;
+                }
+            }
+
+            const percent = totalCount > 0 ? Math.round((solvedCount / totalCount) * 100) : 0;
+            document.getElementById('writing-score-indicator').innerText = `학습 진도율: ${percent}%`;
+        }
+
+        // Day 20 Scramble Game
+        function startScrambleGame() {
+            state.scrambleBuild = [];
+            const data = DB.writing[state.writingDay][state.scrambleIdx];
+            if (data && data.tokens) {
+                state.scramblePool = [...data.tokens].sort(() => Math.random() - 0.5);
+            } else {
+                state.scramblePool = [];
+            }
+            renderScramble();
+        }
+
+        function renderScramble() {
+            const sentences = DB.writing[state.writingDay];
+            const data = sentences[state.scrambleIdx];
+            if (!data) return;
+
+            document.getElementById('scramble-q-index').innerText = `Question ${state.scrambleIdx + 1} of ${sentences.length}`;
+            document.getElementById('scramble-context-text').innerText = data.context;
+            document.getElementById('scramble-hint-translation').innerText = data.hint_ko;
+            document.getElementById('scramble-success-indicator').innerText = '';
+            document.getElementById('scramble-feedback-area').classList.add('hidden');
+
+            // Slots (User built)
+            const slots = document.getElementById('scramble-slots');
+            slots.innerHTML = '';
+            state.scrambleBuild.forEach((token, idx) => {
+                const chip = document.createElement('span');
+                chip.className = "bg-hackers-500 text-white px-3 py-1.5 rounded-lg text-sm font-bold cursor-pointer hover:bg-hackers-600 transition-all";
+                chip.innerText = token;
+                chip.onclick = () => {
+                    state.scrambleBuild.splice(idx, 1);
+                    renderScramble();
+                };
+                slots.appendChild(chip);
+            });
+
+            // Source Chips
+            const source = document.getElementById('scramble-source-chips');
+            source.innerHTML = '';
+            
+            // 셔플된 pool에서 이미 사용한 토큰을 제외하고 남은 토큰들 계산
+            let tempBuild = [...state.scrambleBuild];
+            const remainingTokens = state.scramblePool.filter(token => {
+                const index = tempBuild.indexOf(token);
+                if (index !== -1) {
+                    tempBuild.splice(index, 1);
+                    return false;
+                }
+                return true;
+            });
+
+            remainingTokens.forEach(token => {
+                const chip = document.createElement('button');
+                chip.className = "bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-sm font-medium transition-all border border-slate-700";
+                chip.innerText = token;
+                chip.onclick = () => {
+                    state.scrambleBuild.push(token);
+                    renderScramble();
+                };
+                source.appendChild(chip);
+            });
+        }
+
+        function resetCurrentScramble() {
+            state.scrambleBuild = [];
+            renderScramble();
+        }
+
+        function skipToNextScramble() {
+            const sentences = DB.writing[state.writingDay];
+            if (state.scrambleIdx < sentences.length - 1) {
+                state.scrambleIdx++;
+                startScrambleGame();
+                showToast("다음 문제로 넘어갑니다. 오답노트에서 다시 복습해 보세요.", "info");
+            } else {
+                showToast("마지막 문항이었습니다. 전체 퀴즈가 종료되었습니다.", "info");
+            }
+            renderPlannerRoadmap();
+        }
+
+        function checkScrambleAnswer() {
+            const sentences = DB.writing[state.writingDay];
+            const data = sentences[state.scrambleIdx];
+            const userSentence = state.scrambleBuild.join(' ');
+            const correctSentence = data.tokens.join(' ');
+
+            if (userSentence === correctSentence) {
+                document.getElementById('scramble-success-indicator').innerHTML = '<i class="fa-solid fa-check"></i> 정답입니다!';
+                showToast("정답입니다! 다음 문장으로 넘어갑니다.", "success");
+                
+                const key = `${state.writingDay}-${data.id}`;
+                state.userProgress.writingSentencesSolved[key] = true;
+                removeWrongItem(`writing-${state.writingDay}-${data.id}`, true);
+                saveStateToLocal();
+                
+                setTimeout(() => {
+                    if (state.scrambleIdx < sentences.length - 1) {
+                        state.scrambleIdx++;
+                        startScrambleGame();
+                    } else {
+                        showToast("축하합니다! 모든 배열 퀴즈를 완료하셨습니다.", "success");
+                    }
+                    renderPlannerRoadmap();
+                }, 1500);
+            } else {
+                // 오답 시 피드백 영역 표시
+                const feedbackArea = document.getElementById('scramble-feedback-area');
+                document.getElementById('scramble-correct-answer').innerText = correctSentence;
+                document.getElementById('scramble-explanation').innerText = data.hint_ko || "문장 순서를 다시 확인해 보세요.";
+                feedbackArea.classList.remove('hidden');
+                feedbackArea.scrollIntoView({ behavior: 'smooth' });
+
+                recordWrongItem({
+                    type: 'writing',
+                    id: `${state.writingDay}-${data.id}`,
+                    day: state.writingDay,
+                    label: `Sentence #${data.id}`,
+                    title: data.context || `Sentence #${data.id}`,
+                    userAnswer: userSentence || '미입력',
+                    correctAnswer: correctSentence,
+                    explanation: data.hint_ko || ''
+                });
+                showToast("순서가 올바르지 않습니다. 정답과 해설을 확인해 보세요.", "error");
+            }
+        }
+    </script>
+</body>
+</html>
